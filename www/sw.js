@@ -1,4 +1,4 @@
-const CACHE_NAME = 'svitlo-zp-v4';
+const CACHE_NAME = 'svitlo-zp-v5';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
