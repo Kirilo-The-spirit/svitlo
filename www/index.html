@@ -194,6 +194,25 @@
 
     .schedule-list { display: flex; flex-direction: column; gap: 10px; }
 
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 2px 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .section-divider::before,
+    .section-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    
     .day-card {
       background: var(--bg-elevated); border: 1px solid var(--border);
       border-radius: var(--radius); padding: 15px 18px 14px;
@@ -791,14 +810,18 @@ section:not(.hidden) {
 
       function getDaySchedule(dateKey, queue) {
         const rec = state.history[dateKey];
-        if (rec && rec.queues && rec.queues[queue]) {
+        if (rec && rec.queues && typeof rec.queues === 'object') {
+          const list = Array.isArray(rec.queues[queue]) ? rec.queues[queue] : [];
           return {
             dateKey,
-            intervals: mergeIntervals(rec.queues[queue].map(parseInterval).filter(Boolean)),
-            status: rec.status || (rec.official ? 'official' : 'unverified'),
-            source: rec.source || 'ZOE'
+            intervals: mergeIntervals(list.map(parseInterval).filter(Boolean)),
+            status: rec.status || (rec.official ? 'official' : 'community_update'),
+            source: rec.source || 'ZOE',
+            sourcePostDate: rec.sourcePostDate || null,
+            cancelled: Array.isArray(rec.cancelledQueues) && rec.cancelledQueues.includes(queue)
           };
         }
+        
         const keys = Object.keys(state.history).sort();
         if (!keys.length) return { dateKey, intervals: [], status: 'empty', source: '' };
 
@@ -841,7 +864,6 @@ section:not(.hidden) {
       }
 
       function updateNetIndicator() {
-        // Не красим в зелёный вслепую, реальный статус выставит fetchWithTimeout
         if (!navigator.onLine) setNetDot(false);
       }
 
@@ -864,6 +886,14 @@ section:not(.hidden) {
         try {
           const perm = await ln.checkPermissions();
           if (perm.display !== 'granted') await ln.requestPermissions();
+          await ln.createChannel({
+            id: 'svitlo_alerts_v2',
+            name: 'Світло ЗП — сповіщення',
+            description: 'Зміни графіків та нагадування про відключення',
+            importance: 5,
+            vibration: true
+          });
+          
           const pending = await ln.getPending();
           if (pending.notifications?.length) {
             await ln.cancel({ notifications: pending.notifications.map(n => ({ id: n.id })) });
@@ -883,6 +913,7 @@ section:not(.hidden) {
                 if (tr.getTime() > nowMs) {
                   notifications.push({
                     id: idCounter++,
+                    channelId: 'svitlo_alerts_v2'
                     title: `Світло ЗП · ${state.queue}`,
                     body: `Отключение через ${mins} мин (${minToTime(iv.start)}–${minToTime(iv.end)})`,
                     schedule: { at: tr, allowWhileIdle: true }
@@ -895,6 +926,7 @@ section:not(.hidden) {
                 if (tr.getTime() > nowMs) {
                   notifications.push({
                     id: idCounter++,
+                    channelId: 'svitlo_alerts_v2'
                     title: `Світло ЗП · ${state.queue}`,
                     body: `Включение через 5 мин (в ${minToTime(iv.end)})`,
                     schedule: { at: tr, allowWhileIdle: true }
@@ -937,7 +969,7 @@ section:not(.hidden) {
         let data = null;
         for (const url of urls) {
           try {
-            data = await fetchWithTimeout(url, 2500);
+            data = await fetchWithTimeout(url, 1800);
             if (data && data.days && typeof data.days === 'object') break;
           } catch {
             // пробуем запасную ссылку
@@ -1115,12 +1147,18 @@ section:not(.hidden) {
         return { wd, datePart: datePart + tag };
       }
 
-      function getForecastConfidence(dateKey) {
-        const keys = Object.keys(state.history).sort();
-        if (!keys.length) return 30;
-        const anchorKey = keys[keys.length - 1];
-        const diff = Math.abs(Math.round((parseDateKey(dateKey) - parseDateKey(anchorKey)) / 86400000));
-        return Math.max(25, Math.min(85, 88 - diff * 10));
+      function getForecastConfidence(dateKey, offsetDays) {
+        // Для сегодня/прошлого прогноз не нужен; для +1 выше, для +2 ниже, для +3 ещё ниже
+        if (offsetDays <= 0) return 0;
+        const base = Math.max(40, Math.min(82, 86 - offsetDays * 16));
+        return Math.round(base);
+      }
+
+      function formatPostTime(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
       }
 
       function renderScheduleList() {
@@ -1130,6 +1168,99 @@ section:not(.hidden) {
           list.innerHTML = '<div class="empty-state">Графики ещё не загружены.<br/>Открой вкладку <b>Настройки</b> и проверь ссылку на <code>data/schedule.json</code> или импортируй пост из Telegram.</div>';
           return;
         }
+
+        const now = getNow();
+        const nowMin = now.getHours() * 60 + now.getMinutes();
+        const shiftInfo = detectShiftMinutes();
+        const shiftLabel = `Ротация +${(shiftInfo.minutes / 60).toFixed(shiftInfo.minutes % 60 === 0 ? 0 : 1)} ч/сутки`;
+        const offsets = [0, 1, 2, 3, -1, -2, -3, -4, -5, -6, -7, -8, -9, -10, -11, -12, -13, -14];
+        let pastDividerAdded = false;
+
+        for (const off of offsets) {
+          const d = addDays(now, off);
+          const dk = toDateKey(d);
+
+          // Не рисуем пустые будущие/архивные дни старше истории
+          if (off < 0 && !state.history[dk]) continue;
+
+          // Добавляем разделитель перед прошлыми днями
+          if (off < 0 && !pastDividerAdded) {
+            const divider = document.createElement('div');
+            divider.className = 'section-divider';
+            divider.textContent = 'Прошлые графики отключений света';
+            list.appendChild(divider);
+            pastDividerAdded = true;
+          }
+
+          const sched = getDaySchedule(dk, state.queue);
+          const { wd, datePart } = formatCardDate(d, off);
+          const totalMin = getTotalMinutes(sched.intervals);
+          const offHours = (totalMin / 60).toFixed(totalMin % 60 === 0 ? 0 : 1);
+          const onHours = ((1440 - totalMin) / 60).toFixed((1440 - totalMin) % 60 === 0 ? 0 : 1);
+
+          let badgeClass = 'badge-pred';
+          let badgeLabel = '';
+          if (sched.status === 'official') {
+            badgeClass = 'badge-fact';
+            badgeLabel = off < 0 ? 'Архив' : 'Официальный';
+          } else if (sched.status === 'community_update' || sched.status === 'unverified') {
+            badgeClass = 'badge-fact';
+            badgeLabel = off < 0 ? 'Архив' : 'Обновлено';
+          } else if (sched.status === 'conflict') {
+            badgeClass = 'badge-conflict';
+            badgeLabel = 'Расхождение';
+          } else if (off === 0) {
+            badgeClass = 'badge-pred';
+            badgeLabel = 'Ожидается график';
+          } else {
+            const pct = getForecastConfidence(dk, off);
+            badgeLabel = `Прогноз ~${pct}%`;
+          }
+
+          const card = document.createElement('article');
+          card.className = 'day-card' + (off === 0 ? ' primary' : '') + (sched.status === 'forecast' ? ' forecast' : '');
+
+          const rows = sched.intervals.length
+            ? sched.intervals.map(iv => {
+                const isNow = off === 0 && nowMin >= iv.start && nowMin < iv.end;
+                return '<div class="slot-row' + (isNow ? ' active-now' : '') + '">' +
+                  '<span class="slot-dur">' + ((iv.end - iv.start) / 60).toFixed((iv.end - iv.start) % 60 === 0 ? 0 : 1) + ' ч</span>' +
+                  '<span class="slot-time">' + minToTime(iv.start) + ' – ' + minToTime(iv.end) + '</span>' +
+                '</div>';
+              }).join('')
+            : `<div class="text-muted">${sched.cancelled ? 'Отключения вероятно отменены' : 'Отключений нет'}</div>`;
+
+          const segs = sched.intervals.map(iv =>
+            '<div class="timeline-seg" style="left:' + (iv.start / 14.4).toFixed(2) + '%;width:' + ((iv.end - iv.start) / 14.4).toFixed(2) + '%"></div>'
+          ).join('');
+          const nowMarker = off === 0
+            ? '<div class="timeline-now" style="left:' + (nowMin / 14.4).toFixed(2) + '%"></div>'
+            : '';
+
+          const postTime = formatPostTime(sched.sourcePostDate);
+          const footerLeft = sched.status === 'forecast'
+            ? shiftLabel
+            : ((sched.source || 'ZOE') + (postTime ? ` · ${postTime}` : ''));
+
+          card.innerHTML =
+            '<div class="day-head">' +
+              '<div class="day-title-group">' +
+                '<span class="day-short">' + wd + '</span>' +
+                '<span class="day-date">' + datePart + '</span>' +
+              '</div>' +
+              '<div class="day-badges">' +
+                '<span class="badge badge-total">' + offHours + 'ч без</span>' +
+                '<span class="badge ' + badgeClass + '">' + badgeLabel + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="slot-rows">' + rows + '</div>' +
+            '<div class="timeline-24">' + segs + nowMarker + '</div>' +
+            '<div class="timeline-ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>' +
+            '<div class="day-footer-actions"><span>' + footerLeft + '</span><span>Со светом: ' + onHours + 'ч</span></div>';
+
+          list.appendChild(card);
+        }
+      }
 
         const now = getNow();
         const nowMin = now.getHours() * 60 + now.getMinutes();
@@ -1340,7 +1471,14 @@ section:not(.hidden) {
         showToast('Сохранено за ' + dk);
       });
 
-     window.addEventListener('online', () => checkRemoteSync(false));
+    // Мгновенная реакция на сеть + нативный слушатель Capacitor (если подключен)
+      if (window.Capacitor?.Plugins?.Network) {
+        window.Capacitor.Plugins.Network.addListener('networkStatusChange', (status) => {
+          if (!status.connected) setNetDot(false);
+          else checkRemoteSync(false);
+        });
+      }
+      window.addEventListener('online', () => checkRemoteSync(false));
       window.addEventListener('offline', () => setNetDot(false));
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') checkRemoteSync(false);
