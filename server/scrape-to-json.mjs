@@ -1,6 +1,44 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
+import admin from 'firebase-admin';
+
+function initFirebase() {
+  const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
+  if (!raw || admin.apps.length) return admin.apps.length > 0;
+  try {
+    admin.initializeApp({
+      credential: admin.credential.cert(JSON.parse(raw))
+    });
+    return true;
+  } catch (e) {
+    console.error('[FCM] init error:', e.message);
+    return false;
+  }
+}
+
+async function sendQueuePush(queue, dateKey, ranges, source) {
+  if (!initFirebase()) return;
+  const topic = 'svitlo_q_' + queue.replace('.', '_');
+  const body = ranges.length
+    ? `${dateKey}: ${ranges.join(', ')} (${source})`
+    : `${dateKey}: відключення скасовано / не вказані (${source})`;
+  try {
+    await admin.messaging().send({
+      topic,
+      notification: {
+        title: `Світло ЗП · Черга ${queue} оновлена`,
+        body
+      },
+      android: { priority: 'high' },
+      data: { queue, dateKey }
+    });
+    console.log(`[FCM] sent to ${topic}`);
+  } catch (e) {
+    console.error(`[FCM] send error (${topic}):`, e.message);
+  }
+}
+
 const QUEUES = ['1.1','1.2','2.1','2.2','3.1','3.2','4.1','4.2','5.1','5.2','6.1','6.2'];
 const DATA_PATH = path.resolve('data/schedule.json');
 const MAX_DAYS = 14;
@@ -326,7 +364,10 @@ async function main() {
     }
 
     const { queues, cancelledQueues } = normalizeFullQueues(primary.queues);
-
+    const prevDay = db.days[dateKey];
+    const tomorrowKey = addDaysToKey(todayKey, 1);
+    const shouldNotify = dateKey === todayKey || dateKey === tomorrowKey;
+    
     db.days[dateKey] = {
       status,
       conflict,
@@ -338,6 +379,15 @@ async function main() {
       updatedAt: new Date().toISOString(),
       queues
     };
+    if (shouldNotify) {
+      for (const q of QUEUES) {
+        const oldQ = (prevDay?.queues?.[q] || []).slice().sort().join(',');
+        const newQ = (queues[q] || []).slice().sort().join(',');
+        if (oldQ !== newQ) {
+          await sendQueuePush(q, dateKey, queues[q] || [], primary.source);
+        }
+      }
+    }
   }
 
   // Чистим архив старше 14 дней по Киеву (сегодня и будущие даты всегда остаются)
