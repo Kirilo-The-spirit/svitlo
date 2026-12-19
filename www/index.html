@@ -728,6 +728,67 @@ section:not(.hidden) {
         return mergeIntervals(res);
       }
 
+      function getCycleStats() {
+        const offDurs = [];
+        const onDurs = [];
+        for (const rec of Object.values(state.history || {})) {
+          if (!rec || !rec.queues) continue;
+          for (const q of QUEUES) {
+            const ivs = mergeIntervals((rec.queues[q] || []).map(parseInterval).filter(Boolean));
+            for (let i = 0; i < ivs.length; i++) {
+              const dur = ivs[i].end - ivs[i].start;
+              if (ivs[i].start > 0 && ivs[i].end < 1440 && dur >= 60 && dur <= 420) {
+                offDurs.push(dur);
+              }
+              if (i > 0) {
+                const gap = ivs[i].start - ivs[i - 1].end;
+                if (gap >= 60 && gap <= 480) onDurs.push(gap);
+              }
+            }
+          }
+        }
+        const median = (arr, fallback) => {
+          if (!arr.length) return fallback;
+          arr.sort((a, b) => a - b);
+          return Math.round(arr[Math.floor(arr.length / 2)] / 30) * 30;
+        };
+        return {
+          offMin: median(offDurs, 300),
+          onMin: median(onDurs, 240)
+        };
+      }
+
+      function buildContinuationForecast(prevIntervals, daysAhead, stats) {
+        let current = prevIntervals;
+        for (let step = 0; step < daysAhead; step++) {
+          const next = [];
+          let cursor = 0;
+          const last = current[current.length - 1];
+          if (last && last.end >= 1440) {
+            const used = last.end - last.start;
+            const remain = Math.max(0, stats.offMin - used);
+            if (remain >= 30) {
+              next.push({ start: 0, end: remain });
+              cursor = remain + stats.onMin;
+            } else {
+              cursor = Math.max(0, stats.onMin - 30);
+            }
+          } else if (last) {
+            const lightSinceLast = 1440 - last.end;
+            cursor = Math.max(0, stats.onMin - lightSinceLast);
+          } else {
+            cursor = stats.onMin;
+          }
+          while (cursor < 1440) {
+            const end = Math.min(1440, cursor + stats.offMin);
+            if (end - cursor >= 30) next.push({ start: cursor, end });
+            cursor = end + stats.onMin;
+          }
+          current = mergeIntervals(next);
+        }
+        return current;
+      }
+
       function getDaySchedule(dateKey, queue) {
         const rec = state.history[dateKey];
         if (rec && rec.queues && rec.queues[queue]) {
@@ -740,15 +801,27 @@ section:not(.hidden) {
         }
         const keys = Object.keys(state.history).sort();
         if (!keys.length) return { dateKey, intervals: [], status: 'empty', source: '' };
+
         const anchorKey = keys[keys.length - 1];
         const dayDiff = Math.round((parseDateKey(dateKey) - parseDateKey(anchorKey)) / 86400000);
-        const shiftInfo = detectShiftMinutes();
         const anchorIv = mergeIntervals(((state.history[anchorKey].queues || {})[queue] || []).map(parseInterval).filter(Boolean));
+
+        if (dayDiff > 0) {
+          const stats = getCycleStats();
+          return {
+            dateKey,
+            intervals: buildContinuationForecast(anchorIv, dayDiff, stats),
+            status: 'forecast',
+            source: `Цикл ${stats.offMin / 60}ч без / ${stats.onMin / 60}ч со светом`
+          };
+        }
+
+        const shiftInfo = detectShiftMinutes();
         return {
           dateKey,
           intervals: shiftIntervals(anchorIv, dayDiff * shiftInfo.minutes),
           status: 'forecast',
-          source: 'Прогноз'
+          source: 'Оценка (нет поста)'
         };
       }
 
@@ -864,7 +937,7 @@ section:not(.hidden) {
         let data = null;
         for (const url of urls) {
           try {
-            data = await fetchWithTimeout(url, 4000);
+            data = await fetchWithTimeout(url, 2500);
             if (data && data.days && typeof data.days === 'object') break;
           } catch {
             // пробуем запасную ссылку
@@ -941,6 +1014,20 @@ section:not(.hidden) {
         if (activeTab === 'all') renderMatrix();
       }
 
+      function formatDurationHMS(totalSec) {
+        const s = Math.max(0, Math.floor(totalSec));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const sec = s % 60;
+        return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+      }
+
+      function formatHoursMins(totalMin) {
+        const h = Math.floor(totalMin / 60);
+        const m = Math.round(totalMin % 60);
+        return m > 0 ? `${h} ч ${m} м` : `${h} ч`;
+      }
+
       function renderStatus() {
         const now = getNow();
         const todayKey = toDateKey(now);
@@ -949,63 +1036,170 @@ section:not(.hidden) {
         const head = document.getElementById('statusHeadline');
         const sub = document.getElementById('statusSub');
         const prog = document.getElementById('statusProgress');
+        const labelEl = document.getElementById('statusIntervalLabel');
+        const totalEl = document.getElementById('statusTodayHours');
 
         if (sched.status === 'empty') {
           dot.className = 'status-dot idle';
           head.textContent = 'Нет свежих данных';
           sub.textContent = 'Укажите URL JSON-фида в настройках';
           prog.style.width = '0%';
-          document.getElementById('statusIntervalLabel').textContent = '';
-          document.getElementById('statusTodayHours').textContent = '';
+          labelEl.textContent = '';
+          totalEl.textContent = '';
           return;
         }
 
-        const nowMin = now.getHours() * 60 + now.getMinutes();
+        const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+        const nowMin = nowSec / 60;
         const active = sched.intervals.find(iv => nowMin >= iv.start && nowMin < iv.end);
         const total = getTotalMinutes(sched.intervals);
-        document.getElementById('statusTodayHours').textContent = 'Без света: ' + (total / 60).toFixed(1) + ' ч';
+        totalEl.textContent = 'Сегодня без света: ' + formatHoursMins(total);
 
         if (active) {
+          // Света нет
           dot.className = 'status-dot off';
           head.textContent = 'Света нет';
-          sub.textContent = 'До ' + minToTime(active.end);
+          const leftSec = active.end * 60 - nowSec;
+          sub.innerHTML = 'Включение через <span class="timer-value">' + formatDurationHMS(leftSec) + '</span>';
           prog.style.background = 'var(--off-color)';
-          prog.style.width = Math.min(100, ((nowMin - active.start) / (active.end - active.start)) * 100).toFixed(1) + '%';
-          document.getElementById('statusIntervalLabel').textContent = minToTime(active.start) + ' – ' + minToTime(active.end);
+          const pct = ((nowMin - active.start) / (active.end - active.start)) * 100;
+          prog.style.width = Math.max(0, Math.min(100, pct)).toFixed(2) + '%';
+
+          const nextAfter = sched.intervals.find(iv => iv.start > active.end);
+          labelEl.textContent = 'до ' + minToTime(active.end) +
+            (nextAfter ? ` (далее ${minToTime(nextAfter.start)}–${minToTime(nextAfter.end)})` : '');
         } else {
+          // Свет есть
           dot.className = 'status-dot on';
           head.textContent = 'Свет есть';
+          const prev = sched.intervals.filter(iv => iv.end <= nowMin).pop();
           const next = sched.intervals.find(iv => iv.start > nowMin);
-          sub.textContent = next ? 'Следующее отключение в ' + minToTime(next.start) : 'Сегодня отключений больше нет';
-          prog.style.background = 'var(--on-color)';
-          prog.style.width = '100%';
-          document.getElementById('statusIntervalLabel').textContent = next ? 'До ' + minToTime(next.start) : '';
+
+          if (next) {
+            const leftSec = next.start * 60 - nowSec;
+            sub.innerHTML = 'Отключение через <span class="timer-value">' + formatDurationHMS(leftSec) + '</span>';
+            const windowStart = prev ? prev.end : 0;
+            const pct = ((nowMin - windowStart) / (next.start - windowStart)) * 100;
+            prog.style.background = 'var(--on-color)';
+            prog.style.width = Math.max(0, Math.min(100, pct)).toFixed(2) + '%';
+            labelEl.textContent = `до ${minToTime(next.start)} (далее ${minToTime(next.start)}–${minToTime(next.end)})`;
+          } else {
+            // До конца суток отключений нет — смотрим завтра
+            const tomorrowKey = toDateKey(addDays(now, 1));
+            const tomSched = getDaySchedule(tomorrowKey, state.queue);
+            const firstTom = tomSched.intervals[0];
+            if (firstTom) {
+              const leftSec = (1440 + firstTom.start) * 60 - nowSec;
+              sub.innerHTML = 'Отключение через <span class="timer-value">' + formatDurationHMS(leftSec) + '</span>';
+              const windowStart = prev ? prev.end : 0;
+              const pct = ((nowMin - windowStart) / (1440 + firstTom.start - windowStart)) * 100;
+              prog.style.background = 'var(--on-color)';
+              prog.style.width = Math.max(0, Math.min(100, pct)).toFixed(2) + '%';
+              labelEl.textContent = `до завтра ${minToTime(firstTom.start)} (далее ${minToTime(firstTom.start)}–${minToTime(firstTom.end)})`;
+            } else {
+              sub.textContent = 'Сегодня отключений больше нет';
+              prog.style.background = 'var(--on-color)';
+              prog.style.width = '100%';
+              labelEl.textContent = '';
+            }
+          }
         }
+      }
+
+      function formatCardDate(d, off) {
+        const weekdays = ['Вс.', 'Пн.', 'Вт.', 'Ср.', 'Чт.', 'Пт.', 'Сб.'];
+        const months = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+        const wd = weekdays[d.getDay()];
+        const datePart = `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+        const tag = off === 0 ? ' · сегодня' : off === 1 ? ' · завтра' : off === -1 ? ' · вчера' : '';
+        return { wd, datePart: datePart + tag };
+      }
+
+      function getForecastConfidence(dateKey) {
+        const keys = Object.keys(state.history).sort();
+        if (!keys.length) return 30;
+        const anchorKey = keys[keys.length - 1];
+        const diff = Math.abs(Math.round((parseDateKey(dateKey) - parseDateKey(anchorKey)) / 86400000));
+        return Math.max(25, Math.min(85, 88 - diff * 10));
       }
 
       function renderScheduleList() {
         const list = document.getElementById('scheduleList');
         list.innerHTML = '';
         if (!Object.keys(state.history).length) {
-          list.innerHTML = '<div class="empty-state">Графики ещё не загружены.<br/>Открой вкладку <b>Настройки</b> и вставь ссылку на свой <code>data/schedule.json</code> или импортируй пост из Telegram.</div>';
+          list.innerHTML = '<div class="empty-state">Графики ещё не загружены.<br/>Открой вкладку <b>Настройки</b> и проверь ссылку на <code>data/schedule.json</code> или импортируй пост из Telegram.</div>';
           return;
         }
+
         const now = getNow();
-        for (let off = 0; off <= state.horizon; off++) {
-          const d = addDays(now, off), dk = toDateKey(d);
+        const nowMin = now.getHours() * 60 + now.getMinutes();
+        const shiftInfo = detectShiftMinutes();
+        const shiftLabel = `Ротация +${(shiftInfo.minutes / 60).toFixed(shiftInfo.minutes % 60 === 0 ? 0 : 1)} ч/сутки`;
+        const offsets = [0, 1, 2, 3, -1, -2, -3, -4, -5, -6, -7];
+
+        for (const off of offsets) {
+          const d = addDays(now, off);
+          const dk = toDateKey(d);
           const sched = getDaySchedule(dk, state.queue);
-          const badgeClass = sched.status === 'official' ? 'badge-fact' : (sched.status === 'conflict' ? 'badge-conflict' : 'badge-pred');
-          const badgeLabel = sched.status === 'official' ? 'Официальный' : (sched.status === 'conflict' ? 'Расхождение' : (sched.status === 'unverified' ? 'Не подтверждён' : 'Прогноз'));
+          const { wd, datePart } = formatCardDate(d, off);
+          const totalMin = getTotalMinutes(sched.intervals);
+          const offHours = (totalMin / 60).toFixed(totalMin % 60 === 0 ? 0 : 1);
+          const onHours = ((1440 - totalMin) / 60).toFixed((1440 - totalMin) % 60 === 0 ? 0 : 1);
+
+          let badgeClass = 'badge-pred';
+          let badgeLabel = '';
+          if (sched.status === 'official') {
+            badgeClass = 'badge-fact';
+            badgeLabel = off < 0 ? 'Архив' : 'Официальный';
+          } else if (sched.status === 'conflict') {
+            badgeClass = 'badge-conflict';
+            badgeLabel = 'Расхождение';
+          } else if (sched.status === 'unverified') {
+            badgeClass = 'badge-fact';
+            badgeLabel = off === 0 ? 'Сегодня' : (off < 0 ? 'Архив' : 'Не подтверждён');
+          } else {
+            const pct = getForecastConfidence(dk);
+            badgeLabel = off === 0 ? `Нет поста (оценка ~${pct}%)` : `Прогноз ~${pct}%`;
+          }
+
           const card = document.createElement('article');
           card.className = 'day-card' + (off === 0 ? ' primary' : '') + (sched.status === 'forecast' ? ' forecast' : '');
+
           const rows = sched.intervals.length
-            ? sched.intervals.map(iv => '<div class="slot-row"><span class="slot-dur">' + ((iv.end - iv.start) / 60).toFixed(1) + ' ч</span><span class="slot-time">' + minToTime(iv.start) + ' – ' + minToTime(iv.end) + '</span></div>').join('')
+            ? sched.intervals.map(iv => {
+                const isNow = off === 0 && nowMin >= iv.start && nowMin < iv.end;
+                return '<div class="slot-row' + (isNow ? ' active-now' : '') + '">' +
+                  '<span class="slot-dur">' + ((iv.end - iv.start) / 60).toFixed((iv.end - iv.start) % 60 === 0 ? 0 : 1) + ' ч</span>' +
+                  '<span class="slot-time">' + minToTime(iv.start) + ' – ' + minToTime(iv.end) + '</span>' +
+                '</div>';
+              }).join('')
             : '<div class="text-muted">Отключений нет</div>';
-          const segs = sched.intervals.map(iv => '<div class="timeline-seg" style="left:' + (iv.start / 14.4).toFixed(2) + '%;width:' + ((iv.end - iv.start) / 14.4).toFixed(2) + '%"></div>').join('');
-          card.innerHTML = '<div class="day-head"><div class="day-title-group"><span class="day-short">' + (off === 0 ? 'Сегодня' : off === 1 ? 'Завтра' : dk) + '</span><span class="day-date">' + dk + '</span></div>' +
-            '<div class="day-badges"><span class="badge ' + badgeClass + '">' + badgeLabel + '</span></div></div>' +
-            '<div class="slot-rows">' + rows + '</div><div class="timeline-24">' + segs + '</div>' +
-            '<div class="day-footer-actions"><span>' + sched.source + '</span></div>';
+
+          const segs = sched.intervals.map(iv =>
+            '<div class="timeline-seg" style="left:' + (iv.start / 14.4).toFixed(2) + '%;width:' + ((iv.end - iv.start) / 14.4).toFixed(2) + '%"></div>'
+          ).join('');
+          const nowMarker = off === 0
+            ? '<div class="timeline-now" style="left:' + (nowMin / 14.4).toFixed(2) + '%"></div>'
+            : '';
+
+          const footerLeft = sched.status === 'forecast' ? shiftLabel : (sched.source || 'ZOE');
+
+          card.innerHTML =
+            '<div class="day-head">' +
+              '<div class="day-title-group">' +
+                '<span class="day-short">' + wd + '</span>' +
+                '<span class="day-date">' + datePart + '</span>' +
+              '</div>' +
+              '<div class="day-badges">' +
+                '<span class="badge badge-total">' + offHours + 'ч без</span>' +
+                '<span class="badge ' + badgeClass + '">' + badgeLabel + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="slot-rows">' + rows + '</div>' +
+            '<div class="timeline-24">' + segs + nowMarker + '</div>' +
+            '<div class="timeline-ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>' +
+            '<div class="day-footer-actions"><span>' + footerLeft + '</span><span>Со светом: ' + onHours + 'ч</span></div>';
+
           list.appendChild(card);
         }
       }
@@ -1161,7 +1355,7 @@ section:not(.hidden) {
       checkRemoteSync(false);
       // Автопроверка каждые 60 сек в реалтайме
       syncTimer = setInterval(() => checkRemoteSync(false), 60000);
-      setInterval(renderStatus, 30000);
+      setInterval(renderStatus, 1000);
       })();
   </script>
 </body>
