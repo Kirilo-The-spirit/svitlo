@@ -1,0 +1,19 @@
+{
+  "name": "svitlo-zp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Світло ЗП — графіки відключень у Запоріжжі",
+  "scripts": {
+    "build": "echo 'Static build ready in www/'",
+    "sync:android": "npx cap sync android",
+    "scrape": "node server/scrape-to-json.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/local-notifications": "^6.1.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

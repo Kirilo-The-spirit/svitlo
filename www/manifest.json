@@ -1,0 +1,10 @@
+{
+  "name": "Світло ЗП",
+  "short_name": "Світло ЗП",
+  "description": "Графік відключень світла у Запоріжжі з прогнозом ротації",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#121212",
+  "theme_color": "#121212",
+  "orientation": "portrait"
+}

@@ -1,0 +1,16 @@
+{
+  "appId": "ua.zp.svitlo.app",
+  "appName": "Світло ЗП",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_icon_config_sample",
+      "iconColor": "#f0b429",
+      "sound": "beep.wav"
+    }
+  }
+}
