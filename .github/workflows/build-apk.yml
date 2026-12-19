@@ -24,11 +24,13 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Add Android platform and sync
+      - name: Generate Android icons and sync
         run: |
           if [ ! -d "android" ]; then
             npx cap add android
           fi
+          npm install --no-save @capacitor/assets
+          npx capacitor-assets generate --android --icon icon.png
           npx cap sync android
 
       - name: Build Debug APK
@@ -36,9 +38,10 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/Svitlo_zp.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: svitlo-zp-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Svitlo_zp
+          path: android/app/build/outputs/apk/debug/Svitlo_zp.apk
