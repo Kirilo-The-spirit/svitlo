@@ -4,15 +4,13 @@
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {
-    "url": "https://kirilo-the-spirit.github.io/svitlo/www/",
     "cleartext": false,
     "androidScheme": "https"
   },
   "plugins": {
     "LocalNotifications": {
       "smallIcon": "ic_stat_icon_config_sample",
-      "iconColor": "#f0b429",
-      "sound": "beep.wav"
+      "iconColor": "#f0b429"
     }
   }
 }
