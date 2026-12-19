@@ -29,8 +29,10 @@ jobs:
           if [ ! -d "android" ]; then
             npx cap add android
           fi
+          mkdir -p assets
+          cp icon.png assets/icon.png
           npm install --no-save @capacitor/assets
-          npx capacitor-assets generate --android --icon icon.png
+          npx capacitor-assets generate --android
           npx cap sync android
 
       - name: Build Debug APK
