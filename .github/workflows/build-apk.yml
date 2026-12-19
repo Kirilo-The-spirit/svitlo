@@ -33,6 +33,7 @@ jobs:
           cp icon.png assets/icon.png
           npm install --no-save @capacitor/assets
           npx capacitor-assets generate --android
+          cp data/schedule.json www/schedule.json
           npx cap sync android
 
       - name: Build Debug APK
