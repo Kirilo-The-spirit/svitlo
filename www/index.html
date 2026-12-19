@@ -333,6 +333,75 @@
     .mt-3 { margin-top: 12px; }
     .text-muted { color: var(--text-muted); font-size: 12px; }
     .inline-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    /* Плавная смена тёмной/светлой темы */
+body,
+.topbar,
+.status-card,
+.day-card,
+.panel,
+.matrix-card,
+.modal,
+.tabs,
+.queue-pill,
+.lang-btn,
+.icon-btn,
+.control,
+.btn,
+.source-card,
+.history-item,
+.queue-tile {
+  transition:
+    background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.16s ease;
+}
+
+/* Приятное нажатие на кнопки */
+.btn:active,
+.icon-btn:active,
+.lang-btn:active,
+.queue-pill:active,
+.tab-btn:active,
+.chip-btn:active,
+.queue-tile:active {
+  transform: scale(0.96);
+}
+
+/* Плавное появление вкладок */
+section:not(.hidden) {
+  animation: tabFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes tabFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Плавное открытие окна выбора очереди */
+.modal-backdrop {
+  transition: opacity 0.2s ease;
+}
+.modal-backdrop.open .modal {
+  animation: modalPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes modalPopIn {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Плавный переход кружка сети */
+.net-dot {
+  transition: background-color 0.45s ease, box-shadow 0.45s ease;
+}
+.net-dot.online {
+  background-color: var(--on-color);
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
+}
+.net-dot.offline {
+  background-color: var(--off-color);
+  box-shadow: 0 0 8px rgba(229, 107, 111, 0.7);
+}
   </style>
 </head>
 <body>
@@ -690,11 +759,17 @@
         el._t = setTimeout(() => el.classList.remove('show'), 2500);
       }
 
-      function updateNetIndicator() {
+      function setNetDot(online) {
         const dot = document.getElementById('netDot');
         if (!dot) return;
-        dot.className = 'net-dot ' + (navigator.onLine ? 'online' : 'offline');
-        dot.title = navigator.onLine ? 'Онлайн' : 'Офлайн';
+        dot.classList.toggle('online', online);
+        dot.classList.toggle('offline', !online);
+        dot.title = online ? 'Онлайн (синхронизация активна)' : 'Офлайн (данные из памяти)';
+      }
+
+      function updateNetIndicator() {
+        // Не красим в зелёный вслепую, реальный статус выставит fetchWithTimeout
+        if (!navigator.onLine) setNetDot(false);
       }
 
       async function sendNotification(title, body) {
@@ -759,46 +834,81 @@
         } catch {}
       }
 
-      async function checkRemoteSync(manual) {
-        const url = (state.syncUrl || '').trim();
-        const statusEl = document.getElementById('syncStatusText');
-        if (!url) { if (statusEl) statusEl.textContent = 'URL не задан'; return; }
-        if (!navigator.onLine) { if (statusEl) statusEl.textContent = 'Офлайн'; return; }
-        if (statusEl) statusEl.textContent = 'Проверка...';
+      const FALLBACK_URLS = [
+        'https://kirilo-the-spirit.github.io/svitlo/data/schedule.json',
+        'https://raw.githubusercontent.com/Kirilo-The-spirit/svitlo/main/data/schedule.json'
+      ];
+
+      async function fetchWithTimeout(url, ms = 4000) {
+        const ctrl = new AbortController();
+        const id = setTimeout(() => ctrl.abort(), ms);
         try {
-          const resp = await fetch(url, { cache: 'no-store' });
+          const sep = url.includes('?') ? '&' : '?';
+          const resp = await fetch(url + sep + 't=' + Date.now(), {
+            cache: 'no-store',
+            signal: ctrl.signal
+          });
           if (!resp.ok) throw new Error('HTTP ' + resp.status);
-          const data = await resp.json();
-          if (data && data.days && typeof data.days === 'object') {
-            let changed = false;
-            const todayKey = toDateKey(getNow());
-            const tomorrowKey = toDateKey(addDays(getNow(), 1));
-            for (const [dk, rec] of Object.entries(data.days)) {
-              if (!rec || !rec.queues) continue;
-              const prev = state.history[dk];
-              const oldQ = (prev?.queues?.[state.queue] || []).slice().sort().join(',');
-              const newQ = (rec.queues[state.queue] || []).slice().sort().join(',');
-              state.history[dk] = rec;
-              if (!prev && dk === tomorrowKey) {
-                sendNotification('Світло ЗП', `Вышел график на завтра (${dk})!`);
-                changed = true;
-              } else if (prev && oldQ !== newQ && (dk === todayKey || dk === tomorrowKey)) {
-                state.lastDiffAlert = { title: `Изменён график (${dk})`, body: `Очередь ${state.queue} обновлена` };
-                sendNotification('Світло ЗП', `Изменён график очереди ${state.queue} на ${dk}`);
-                changed = true;
-              }
-            }
-            cachedShift = null;
-            saveState();
-            renderAll();
-            scheduleNativeOutageAlerts();
-            if (statusEl) statusEl.textContent = 'Актуально';
-            if (manual) showToast(changed ? 'График обновлён!' : 'Изменений нет');
-          }
-        } catch (e) {
-          if (statusEl) statusEl.textContent = 'Ошибка сети';
-          if (manual) showToast('Ошибка: ' + e.message);
+          return await resp.json();
+        } finally {
+          clearTimeout(id);
         }
+      }
+
+      async function checkRemoteSync(manual) {
+        const statusEl = document.getElementById('syncStatusText');
+        const customUrl = (state.syncUrl || '').trim();
+        const urls = Array.from(new Set([customUrl, ...FALLBACK_URLS].filter(Boolean)));
+        if (manual && statusEl) statusEl.textContent = 'Проверка...';
+
+        let data = null;
+        for (const url of urls) {
+          try {
+            data = await fetchWithTimeout(url, 4000);
+            if (data && data.days && typeof data.days === 'object') break;
+          } catch {
+            // пробуем запасную ссылку
+          }
+        }
+
+        if (!data || !data.days) {
+          setNetDot(false);
+          if (statusEl) statusEl.textContent = 'Офлайн';
+          if (manual) showToast('Нет связи с сервером');
+          return;
+        }
+
+        setNetDot(true);
+        const oldJson = JSON.stringify(state.history);
+        let changed = false;
+        const todayKey = toDateKey(getNow());
+        const tomorrowKey = toDateKey(addDays(getNow(), 1));
+
+        for (const [dk, rec] of Object.entries(data.days)) {
+          if (!rec || !rec.queues) continue;
+          const prev = state.history[dk];
+          const oldQ = (prev?.queues?.[state.queue] || []).slice().sort().join(',');
+          const newQ = (rec.queues[state.queue] || []).slice().sort().join(',');
+          state.history[dk] = rec;
+          if (!prev && dk === tomorrowKey) {
+            sendNotification('Світло ЗП', `Вышел график на завтра (${dk})!`);
+            changed = true;
+          } else if (prev && oldQ !== newQ && (dk === todayKey || dk === tomorrowKey)) {
+            state.lastDiffAlert = { title: `Изменён график (${dk})`, body: `Очередь ${state.queue} обновлена` };
+            sendNotification('Світло ЗП', `Изменён график очереди ${state.queue} на ${dk}`);
+            changed = true;
+          }
+        }
+
+        if (JSON.stringify(state.history) !== oldJson) {
+          cachedShift = null;
+          saveState();
+          renderAll();
+          scheduleNativeOutageAlerts();
+          if (!manual && changed) showToast('График обновлён');
+        }
+        if (statusEl) statusEl.textContent = 'Актуально';
+        if (manual) showToast(changed ? 'График обновлён!' : 'Изменений нет');
       }
 
       function renderAll() {
@@ -1036,18 +1146,22 @@
         showToast('Сохранено за ' + dk);
       });
 
-      window.addEventListener('online', () => { updateNetIndicator(); checkRemoteSync(false); });
-      window.addEventListener('offline', updateNetIndicator);
+     window.addEventListener('online', () => checkRemoteSync(false));
+      window.addEventListener('offline', () => setNetDot(false));
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') checkRemoteSync(false);
+      });
 
       if ('serviceWorker' in navigator && location.protocol === 'https:') {
         navigator.serviceWorker.register('sw.js').catch(() => {});
       }
 
       renderAll();
-      if (state.syncUrl && navigator.onLine) checkRemoteSync(false);
-      if (state.syncIntervalMin > 0) syncTimer = setInterval(() => checkRemoteSync(false), state.syncIntervalMin * 60000);
+      // Сразу при запуске делаем реальную проверку сети и графиков
+      checkRemoteSync(false);
+      // Автопроверка каждые 60 сек в реалтайме
+      syncTimer = setInterval(() => checkRemoteSync(false), 60000);
       setInterval(renderStatus, 30000);
-    })();
   </script>
 </body>
 </html>
