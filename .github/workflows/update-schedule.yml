@@ -2,7 +2,7 @@ name: Update Svitlo ZP Schedule
 
 on:
   schedule:
-    - cron: '*/3 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 
 concurrency:
