@@ -1,44 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import admin from 'firebase-admin';
-
-function initFirebase() {
-  const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
-  if (!raw || admin.apps.length) return admin.apps.length > 0;
-  try {
-    admin.initializeApp({
-      credential: admin.credential.cert(JSON.parse(raw))
-    });
-    return true;
-  } catch (e) {
-    console.error('[FCM] init error:', e.message);
-    return false;
-  }
-}
-
-async function sendQueuePush(queue, dateKey, ranges, source) {
-  if (!initFirebase()) return;
-  const topic = 'svitlo_q_' + queue.replace('.', '_');
-  const body = ranges.length
-    ? `${dateKey}: ${ranges.join(', ')} (${source})`
-    : `${dateKey}: відключення скасовано / не вказані (${source})`;
-  try {
-    await admin.messaging().send({
-      topic,
-      notification: {
-        title: `Світло ЗП · Черга ${queue} оновлена`,
-        body
-      },
-      android: { priority: 'high' },
-      data: { queue, dateKey }
-    });
-    console.log(`[FCM] sent to ${topic}`);
-  } catch (e) {
-    console.error(`[FCM] send error (${topic}):`, e.message);
-  }
-}
-
 const QUEUES = ['1.1','1.2','2.1','2.2','3.1','3.2','4.1','4.2','5.1','5.2','6.1','6.2'];
 const DATA_PATH = path.resolve('data/schedule.json');
 const MAX_DAYS = 14;
@@ -153,7 +115,7 @@ function parseDateFromHeader(fullText, postDateIso) {
   // 3. "на завтра"
   if (/завтра/.test(header)) return addDaysToKey(baseKey, 1);
 
-  // 4. "сьогодні" / обновления (включая опечатку "основлено")
+  // 4. "сьогодні" / обновления
   return baseKey;
 }
 
@@ -244,7 +206,6 @@ async function fetchZoeSite(missingPastDates) {
         const updMatch = header.match(/оновлено\s*(\d{1,2}):(\d{2})/i);
         const updatedTime = updMatch ? `${updMatch[1].padStart(2, '0')}:${updMatch[2]}` : null;
 
-        // Примерный timestamp в Europe/Kyiv для сравнения свежести
         let effectiveTs = Date.now();
         if (updatedTime) {
           const [hh, mm] = updatedTime.split(':').map(Number);
@@ -283,7 +244,6 @@ async function fetchTelegram(src) {
     const blocks = html.split('tgme_widget_message_wrap').slice(1);
 
     for (const block of blocks) {
-      // Убираем reply, чтобы не зацепить старую дату/цифры
       const cleanBlock = block.replace(/<a[^>]*class="tgme_widget_message_reply"[\s\S]*?<\/a>/gi, '');
       const textMatch = cleanBlock.match(/tgme_widget_message_text[^>]*>([\s\S]*?)<\/div>/);
       if (!textMatch) continue;
@@ -328,7 +288,6 @@ async function main() {
 
   const collected = {};
   const addResult = (dateKey, entry) => {
-    // Отсекаем любые случайные аномальные даты дальше чем 15 дней назад
     if (dateKey < addDaysToKey(todayKey, -(MAX_DAYS + 1))) return;
     if (!collected[dateKey]) collected[dateKey] = [];
     collected[dateKey].push(entry);
@@ -343,7 +302,6 @@ async function main() {
   }
 
   for (const [dateKey, entries] of Object.entries(collected)) {
-    // Сортируем по свежести; если разница <= 1 минуту — приоритет официальному источнику
     const sorted = entries.slice().sort((a, b) => {
       const diff = b.effectiveTs - a.effectiveTs;
       if (Math.abs(diff) <= 1 * 60 * 1000) {
@@ -364,10 +322,6 @@ async function main() {
     }
 
     const { queues, cancelledQueues } = normalizeFullQueues(primary.queues);
-    const prevDay = db.days[dateKey];
-    const tomorrowKey = addDaysToKey(todayKey, 1);
-    const shouldNotify = dateKey === todayKey || dateKey === tomorrowKey;
-    
     db.days[dateKey] = {
       status,
       conflict,
@@ -379,18 +333,8 @@ async function main() {
       updatedAt: new Date().toISOString(),
       queues
     };
-    if (shouldNotify) {
-      for (const q of QUEUES) {
-        const oldQ = (prevDay?.queues?.[q] || []).slice().sort().join(',');
-        const newQ = (queues[q] || []).slice().sort().join(',');
-        if (oldQ !== newQ) {
-          await sendQueuePush(q, dateKey, queues[q] || [], primary.source);
-        }
-      }
-    }
   }
 
-  // Чистим архив старше 14 дней по Киеву (сегодня и будущие даты всегда остаются)
   const cutoffKey = addDaysToKey(todayKey, -MAX_DAYS);
   for (const k of Object.keys(db.days)) {
     if (k < cutoffKey) delete db.days[k];
