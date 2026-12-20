@@ -1,4 +1,4 @@
-const CACHE_NAME = 'svitlo-zp-v5';
+const CACHE_NAME = 'svitlo-zp-v6';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
@@ -18,11 +18,23 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  const url = event.request.url;
-  if (url.includes('schedule.json')) {
+  const req = event.request;
+  const url = req.url;
+
+  if (req.method !== 'GET' || url.includes('schedule.json')) {
     return;
   }
+
+  // Network-First: сначала свежая версия с GitHub Pages, кэш — только для офлайна
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(req, { cache: 'no-store' })
+      .then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req))
   );
 });
