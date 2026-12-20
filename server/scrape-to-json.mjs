@@ -73,7 +73,6 @@ function getTargetDateKeys(daysBack = MAX_DAYS) {
 }
 
 function parseDateFromHeader(fullText, postDateIso) {
-  // Режем текст ДО первого упоминания очереди (1.1: ... 6.2:) даже внутри цитаты или без переноса строки
   const header = fullText
     .split(/(?:^|[\s"'«»“”„>])(?:⚡\s*)?(?:черга|підчерга|очередь)?\s*[1-6]\.[12]\s*[:\-–—]/i)[0]
     .slice(0, 260)
@@ -83,7 +82,6 @@ function parseDateFromHeader(fullText, postDateIso) {
   const baseKey = toKyivDateKey(postDate);
   const [baseYear, baseMonth] = baseKey.split('-').map(Number);
 
-  // 1. "19 грудня" / "1 січня" с защитой перехода года
   for (const [mName, mNum] of Object.entries(MONTHS)) {
     const m = header.match(new RegExp(`\\b(\\d{1,2})\\s+${mName}\\b`, 'i'));
     if (m) {
@@ -97,7 +95,6 @@ function parseDateFromHeader(fullText, postDateIso) {
     }
   }
 
-  // 2. "19.12" / "19.12.2026" — только если НЕ следует двоеточие (защита от очередей 1.1: ... 6.2:)
   const dm = header.match(/\b(\d{1,2})\.(\d{1,2})(?:\.(\d{4}))?\b(?!\s*:)/);
   if (dm) {
     const day = Number(dm[1]);
@@ -111,6 +108,10 @@ function parseDateFromHeader(fullText, postDateIso) {
       return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     }
   }
+
+  if (/завтра/.test(header)) return addDaysToKey(baseKey, 1);
+  return baseKey;
+}
 
   // 3. "на завтра"
   if (/завтра/.test(header)) return addDaysToKey(baseKey, 1);
