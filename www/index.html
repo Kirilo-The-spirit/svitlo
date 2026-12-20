@@ -102,10 +102,16 @@
     .net-dot {
       width: 7px; height: 7px; border-radius: 50%;
       background: var(--text-muted); flex-shrink: 0;
-      transition: background 0.25s ease;
+      transition: background-color 0.45s ease, box-shadow 0.45s ease;
     }
-    .net-dot.online { background: var(--on-color); }
-    .net-dot.offline { background: var(--off-color); }
+    .net-dot.online {
+      background-color: var(--on-color);
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
+    }
+    .net-dot.offline {
+      background-color: var(--off-color);
+      box-shadow: 0 0 8px rgba(229, 107, 111, 0.7);
+    }
 
     .brand-sub { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -172,17 +178,6 @@
       margin-top: 8px; font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; flex-wrap: wrap;
     }
 
-    .priority-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 9px 13px; margin-bottom: 12px; border-radius: var(--radius-sm);
-      background: var(--bg-elevated); border: 1px solid var(--border);
-      font-size: 12.5px; color: var(--text-secondary); flex-wrap: wrap;
-    }
-    .mini-link-btn {
-      border: none; background: transparent; color: var(--accent);
-      font-size: 12.5px; font-weight: 600; padding: 2px 4px; cursor: pointer;
-    }
-
     .diff-banner {
       background: var(--off-bg); border: 1px solid rgba(229, 107, 111, 0.35);
       border-radius: var(--radius-sm); padding: 11px 13px; margin-bottom: 12px;
@@ -212,7 +207,7 @@
       height: 1px;
       background: var(--border);
     }
-    
+
     .day-card {
       background: var(--bg-elevated); border: 1px solid var(--border);
       border-radius: var(--radius); padding: 15px 18px 14px;
@@ -235,9 +230,6 @@
     .slot-rows { display: flex; flex-direction: column; gap: 11px; }
     .slot-row { display: flex; align-items: center; justify-content: space-between; padding: 3px 2px; border-radius: 8px; }
     .slot-row.active-now { background: var(--off-bg); padding: 5px 8px; margin-left: -6px; margin-right: -6px; }
-    .slot-left { display: flex; align-items: center; gap: 10px; color: var(--icon-muted); }
-    .slot-row.active-now .slot-left { color: var(--off-color); }
-    .bolt-off-icon { width: 19px; height: 19px; flex-shrink: 0; }
     .slot-dur { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
     .slot-time { font-size: 17px; font-weight: 500; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
 
@@ -263,8 +255,12 @@
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.62);
       display: none; align-items: center; justify-content: center;
       padding: 16px; z-index: 60; backdrop-filter: blur(3px);
+      transition: opacity 0.2s ease;
     }
     .modal-backdrop.open { display: flex; }
+    .modal-backdrop.open .modal {
+      animation: modalPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
     .modal {
       width: 100%; max-width: 420px; background: var(--bg-elevated);
@@ -281,7 +277,6 @@
     }
     .queue-tile.selected { border-color: var(--accent); background: var(--badge-pred-bg); }
     .queue-tile-num { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .queue-tile-status { font-size: 11px; margin-top: 3px; display: inline-flex; align-items: center; gap: 4px; }
 
     .matrix-controls { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
     .chip-btn {
@@ -297,11 +292,9 @@
     .matrix-row { display: grid; grid-template-columns: 52px 1fr 48px; align-items: center; gap: 8px; padding: 6px 4px; border-radius: 8px; cursor: pointer; }
     .matrix-row.selected { background: var(--badge-pred-bg); }
     .matrix-qlabel { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 5px; }
-    .tiny-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
     .matrix-bar { position: relative; height: 16px; background: var(--on-bar); border-radius: 5px; overflow: hidden; }
     .matrix-seg { position: absolute; top: 0; bottom: 0; background: var(--off-bar); }
     .matrix-row.selected .matrix-seg { background: var(--off-color); opacity: 0.72; }
-    .matrix-now { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); z-index: 2; }
     .matrix-total { font-size: 12px; color: var(--text-secondary); text-align: right; font-variant-numeric: tabular-nums; }
 
     .panel { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
@@ -322,7 +315,6 @@
       background: var(--bg-soft); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
     }
     .btn-primary { background: var(--text); color: var(--bg); border-color: var(--text); }
-    .btn-danger { color: var(--off-color); border-color: transparent; background: transparent; padding: 5px 8px; font-size: 12px; }
 
     .history-list { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
     .history-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--bg-soft); border: 1px solid var(--border); font-size: 13px; }
@@ -336,7 +328,6 @@
     }
     .source-name { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
     .source-desc { font-size: 12.5px; color: var(--text-secondary); margin-top: 3px; line-height: 1.4; }
-    .source-speed { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--badge-fact-bg); color: var(--badge-fact-text); }
 
     .toast {
       position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(20px);
@@ -349,78 +340,54 @@
 
     .hidden { display: none !important; }
     .mt-2 { margin-top: 8px; }
-    .mt-3 { margin-top: 12px; }
     .text-muted { color: var(--text-muted); font-size: 12px; }
     .inline-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    /* Плавная смена тёмной/светлой темы */
-body,
-.topbar,
-.status-card,
-.day-card,
-.panel,
-.matrix-card,
-.modal,
-.tabs,
-.queue-pill,
-.lang-btn,
-.icon-btn,
-.control,
-.btn,
-.source-card,
-.history-item,
-.queue-tile {
-  transition:
-    background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.25s ease,
-    border-color 0.25s ease,
-    box-shadow 0.25s ease,
-    transform 0.16s ease;
-}
 
-/* Приятное нажатие на кнопки */
-.btn:active,
-.icon-btn:active,
-.lang-btn:active,
-.queue-pill:active,
-.tab-btn:active,
-.chip-btn:active,
-.queue-tile:active {
-  transform: scale(0.96);
-}
+    body,
+    .topbar,
+    .status-card,
+    .day-card,
+    .panel,
+    .matrix-card,
+    .modal,
+    .tabs,
+    .queue-pill,
+    .lang-btn,
+    .icon-btn,
+    .control,
+    .btn,
+    .source-card,
+    .history-item,
+    .queue-tile {
+      transition:
+        background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        color 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        transform 0.16s ease;
+    }
 
-/* Плавное появление вкладок */
-section:not(.hidden) {
-  animation: tabFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-}
-@keyframes tabFadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+    .btn:active,
+    .icon-btn:active,
+    .lang-btn:active,
+    .queue-pill:active,
+    .tab-btn:active,
+    .chip-btn:active,
+    .queue-tile:active {
+      transform: scale(0.96);
+    }
 
-/* Плавное открытие окна выбора очереди */
-.modal-backdrop {
-  transition: opacity 0.2s ease;
-}
-.modal-backdrop.open .modal {
-  animation: modalPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-}
-@keyframes modalPopIn {
-  from { opacity: 0; transform: scale(0.94); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-/* Плавный переход кружка сети */
-.net-dot {
-  transition: background-color 0.45s ease, box-shadow 0.45s ease;
-}
-.net-dot.online {
-  background-color: var(--on-color);
-  box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
-}
-.net-dot.offline {
-  background-color: var(--off-color);
-  box-shadow: 0 0 8px rgba(229, 107, 111, 0.7);
-}
+    section:not(.hidden) {
+      animation: tabFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes tabFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes modalPopIn {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
   </style>
 </head>
 <body>
@@ -614,6 +581,10 @@ section:not(.hidden) {
       const PRESET_MINS = [5, 10, 15, 30, 50, 60, 120];
       const STORAGE_KEY = 'zp_svitlo_live_v4';
       const MAX_HISTORY_DAYS = 14;
+      const REMOTE_URLS = [
+        'https://raw.githubusercontent.com/Kirilo-The-spirit/svitlo/main/data/schedule.json',
+        'https://kirilo-the-spirit.github.io/svitlo/data/schedule.json'
+      ];
 
       const defaultState = {
         lang: 'ru',
@@ -623,8 +594,8 @@ section:not(.hidden) {
         notifyEnabled: true,
         reminderMinutes: [15, 50],
         notifyOnRestore: true,
-        syncUrl: 'https://kirilo-the-spirit.github.io/svitlo/data/schedule.json',
-        syncIntervalMin: 15,
+        syncUrl: 'https://raw.githubusercontent.com/Kirilo-The-spirit/svitlo/main/data/schedule.json',
+        syncIntervalMin: 5,
         lastDiffAlert: null,
         history: {}
       };
@@ -634,6 +605,7 @@ section:not(.hidden) {
       let cachedShift = null;
       let syncTimer = null;
 
+      /* ================= STORAGE ================= */
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
@@ -652,6 +624,7 @@ section:not(.hidden) {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
       }
 
+      /* ================= DATE & TIME ================= */
       function getNow() { return new Date(); }
       function toDateKey(d) {
         return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -693,6 +666,34 @@ section:not(.hidden) {
       }
       function getTotalMinutes(ivs) { return ivs.reduce((s, iv) => s + (iv.end - iv.start), 0); }
 
+      function formatDurationHMS(totalSec) {
+        const s = Math.max(0, Math.floor(totalSec));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const sec = s % 60;
+        return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+      }
+      function formatHoursMins(totalMin) {
+        const h = Math.floor(totalMin / 60);
+        const m = Math.round(totalMin % 60);
+        return m > 0 ? `${h} ч ${m} м` : `${h} ч`;
+      }
+      function formatCardDate(d, off) {
+        const weekdays = ['Вс.', 'Пн.', 'Вт.', 'Ср.', 'Чт.', 'Пт.', 'Сб.'];
+        const months = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+        const wd = weekdays[d.getDay()];
+        const datePart = `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+        const tag = off === 0 ? ' · сегодня' : off === 1 ? ' · завтра' : off === -1 ? ' · вчера' : '';
+        return { wd, datePart: datePart + tag };
+      }
+      function formatPostTime(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+
+      /* ================= FORECAST LOGIC ================= */
       function toSlots48(ivs) {
         const arr = new Array(48).fill(0);
         for (const iv of ivs) {
@@ -756,9 +757,7 @@ section:not(.hidden) {
             const ivs = mergeIntervals((rec.queues[q] || []).map(parseInterval).filter(Boolean));
             for (let i = 0; i < ivs.length; i++) {
               const dur = ivs[i].end - ivs[i].start;
-              if (ivs[i].start > 0 && ivs[i].end < 1440 && dur >= 60 && dur <= 420) {
-                offDurs.push(dur);
-              }
+              if (ivs[i].start > 0 && ivs[i].end < 1440 && dur >= 60 && dur <= 420) offDurs.push(dur);
               if (i > 0) {
                 const gap = ivs[i].start - ivs[i - 1].end;
                 if (gap >= 60 && gap <= 480) onDurs.push(gap);
@@ -771,10 +770,7 @@ section:not(.hidden) {
           arr.sort((a, b) => a - b);
           return Math.round(arr[Math.floor(arr.length / 2)] / 30) * 30;
         };
-        return {
-          offMin: median(offDurs, 300),
-          onMin: median(onDurs, 240)
-        };
+        return { offMin: median(offDurs, 300), onMin: median(onDurs, 240) };
       }
 
       function buildContinuationForecast(prevIntervals, daysAhead, stats) {
@@ -821,7 +817,7 @@ section:not(.hidden) {
             cancelled: Array.isArray(rec.cancelledQueues) && rec.cancelledQueues.includes(queue)
           };
         }
-        
+
         const keys = Object.keys(state.history).sort();
         if (!keys.length) return { dateKey, intervals: [], status: 'empty', source: '' };
 
@@ -848,9 +844,16 @@ section:not(.hidden) {
         };
       }
 
+      function getForecastConfidence(dateKey, offsetDays) {
+        if (offsetDays <= 0) return 0;
+        return Math.round(Math.max(40, Math.min(82, 86 - offsetDays * 16)));
+      }
+
+      /* ================= UI HELPERS ================= */
       function showToast(msg) {
         const el = document.getElementById('toast');
-        el.textContent = msg; el.classList.add('show');
+        el.textContent = msg;
+        el.classList.add('show');
         clearTimeout(el._t);
         el._t = setTimeout(() => el.classList.remove('show'), 2500);
       }
@@ -867,11 +870,32 @@ section:not(.hidden) {
         if (!navigator.onLine) setNetDot(false);
       }
 
+      /* ================= NOTIFICATIONS ================= */
+      async function cancelAllNativeAlerts() {
+        const ln = window.Capacitor?.Plugins?.LocalNotifications;
+        if (!ln) return;
+        try {
+          const pending = await ln.getPending();
+          if (pending.notifications?.length) {
+            await ln.cancel({ notifications: pending.notifications.map(n => ({ id: n.id })) });
+          }
+        } catch {}
+      }
+
       async function sendNotification(title, body) {
+        if (!state.notifyEnabled) return;
         try {
           const ln = window.Capacitor?.Plugins?.LocalNotifications;
           if (ln) {
-            await ln.schedule({ notifications: [{ id: Math.floor(Date.now() % 2000000000), title, body, schedule: { allowWhileIdle: true } }] });
+            await ln.schedule({
+              notifications: [{
+                id: Math.floor(Date.now() % 2000000000),
+                channelId: 'svitlo_alerts_v2',
+                title,
+                body,
+                schedule: { allowWhileIdle: true }
+              }]
+            });
             return;
           }
         } catch {}
@@ -881,11 +905,21 @@ section:not(.hidden) {
       }
 
       async function scheduleNativeOutageAlerts() {
+        if (!state.notifyEnabled) {
+          await cancelAllNativeAlerts();
+          return;
+        }
         const ln = window.Capacitor?.Plugins?.LocalNotifications;
-        if (!ln || !state.notifyEnabled) return;
+        if (!ln) return;
         try {
           const perm = await ln.checkPermissions();
-          if (perm.display !== 'granted') await ln.requestPermissions();
+          if (perm.display !== 'granted') {
+            const req = await ln.requestPermissions();
+            if (req.display !== 'granted') {
+              showToast('Нет разрешения на уведомления в настройках Android');
+              return;
+            }
+          }
           await ln.createChannel({
             id: 'svitlo_alerts_v2',
             name: 'Світло ЗП — сповіщення',
@@ -893,11 +927,9 @@ section:not(.hidden) {
             importance: 5,
             vibration: true
           });
-          
-          const pending = await ln.getPending();
-          if (pending.notifications?.length) {
-            await ln.cancel({ notifications: pending.notifications.map(n => ({ id: n.id })) });
-          }
+
+          await cancelAllNativeAlerts();
+
           const notifications = [];
           const now = getNow(), nowMs = now.getTime();
           let idCounter = 2000;
@@ -936,14 +968,12 @@ section:not(.hidden) {
             }
           }
           if (notifications.length) await ln.schedule({ notifications });
-        } catch {}
+        } catch (e) {
+          showToast('Ошибка уведомлений: ' + (e?.message || ''));
+        }
       }
 
-      const REMOTE_URLS = [
-        'https://raw.githubusercontent.com/Kirilo-The-spirit/svitlo/main/data/schedule.json',
-        'https://kirilo-the-spirit.github.io/svitlo/data/schedule.json'
-      ];
-
+      /* ================= NETWORK SYNC ================= */
       async function fetchWithTimeout(url, ms = 5000) {
         const ctrl = new AbortController();
         const id = setTimeout(() => ctrl.abort(), ms);
@@ -974,7 +1004,6 @@ section:not(.hidden) {
         try {
           data = await Promise.any(urls.map(u => fetchWithTimeout(u, 5000)));
         } catch {
-          // Фоллбэк на локальный ./schedule.json ТОЛЬКО если в памяти вообще нет графиков
           if (!Object.keys(state.history).length) {
             try { data = await fetchWithTimeout('./schedule.json', 2000); } catch {}
           }
@@ -993,7 +1022,6 @@ section:not(.hidden) {
         const tomorrowKey = toDateKey(addDays(now, 1));
         const maxFutureKey = toDateKey(addDays(now, 2));
 
-        // Чистим ошибочные будущие ключи (например 2027-01-01) из localStorage
         for (const k of Object.keys(state.history)) {
           if (k > maxFutureKey) delete state.history[k];
         }
@@ -1029,6 +1057,7 @@ section:not(.hidden) {
         if (manual) showToast(changed ? 'График обновлён!' : 'Изменений нет');
       }
 
+      /* ================= RENDERING ================= */
       function renderAll() {
         const now = getNow();
         document.documentElement.setAttribute('data-theme', state.theme);
@@ -1059,20 +1088,6 @@ section:not(.hidden) {
         if (activeTab === 'all') renderMatrix();
       }
 
-      function formatDurationHMS(totalSec) {
-        const s = Math.max(0, Math.floor(totalSec));
-        const h = Math.floor(s / 3600);
-        const m = Math.floor((s % 3600) / 60);
-        const sec = s % 60;
-        return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
-      }
-
-      function formatHoursMins(totalMin) {
-        const h = Math.floor(totalMin / 60);
-        const m = Math.round(totalMin % 60);
-        return m > 0 ? `${h} ч ${m} м` : `${h} ч`;
-      }
-
       function renderStatus() {
         const now = getNow();
         const todayKey = toDateKey(now);
@@ -1101,7 +1116,6 @@ section:not(.hidden) {
         totalEl.textContent = 'Сегодня без света: ' + formatHoursMins(total);
 
         if (active) {
-          // Света нет
           dot.className = 'status-dot off';
           head.textContent = 'Света нет';
           const leftSec = active.end * 60 - nowSec;
@@ -1114,7 +1128,6 @@ section:not(.hidden) {
           labelEl.textContent = 'до ' + minToTime(active.end) +
             (nextAfter ? ` (далее ${minToTime(nextAfter.start)}–${minToTime(nextAfter.end)})` : '');
         } else {
-          // Свет есть
           dot.className = 'status-dot on';
           head.textContent = 'Свет есть';
           const prev = sched.intervals.filter(iv => iv.end <= nowMin).pop();
@@ -1129,7 +1142,6 @@ section:not(.hidden) {
             prog.style.width = Math.max(0, Math.min(100, pct)).toFixed(2) + '%';
             labelEl.textContent = `до ${minToTime(next.start)} (далее ${minToTime(next.start)}–${minToTime(next.end)})`;
           } else {
-            // До конца суток отключений нет — смотрим завтра
             const tomorrowKey = toDateKey(addDays(now, 1));
             const tomSched = getDaySchedule(tomorrowKey, state.queue);
             const firstTom = tomSched.intervals[0];
@@ -1151,29 +1163,6 @@ section:not(.hidden) {
         }
       }
 
-      function formatCardDate(d, off) {
-        const weekdays = ['Вс.', 'Пн.', 'Вт.', 'Ср.', 'Чт.', 'Пт.', 'Сб.'];
-        const months = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
-        const wd = weekdays[d.getDay()];
-        const datePart = `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
-        const tag = off === 0 ? ' · сегодня' : off === 1 ? ' · завтра' : off === -1 ? ' · вчера' : '';
-        return { wd, datePart: datePart + tag };
-      }
-
-      function getForecastConfidence(dateKey, offsetDays) {
-        // Для сегодня/прошлого прогноз не нужен; для +1 выше, для +2 ниже, для +3 ещё ниже
-        if (offsetDays <= 0) return 0;
-        const base = Math.max(40, Math.min(82, 86 - offsetDays * 16));
-        return Math.round(base);
-      }
-
-      function formatPostTime(iso) {
-        if (!iso) return '';
-        const d = new Date(iso);
-        if (Number.isNaN(d.getTime())) return '';
-        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-      }
-
       function renderScheduleList() {
         const list = document.getElementById('scheduleList');
         list.innerHTML = '';
@@ -1192,11 +1181,8 @@ section:not(.hidden) {
         for (const off of offsets) {
           const d = addDays(now, off);
           const dk = toDateKey(d);
-
-          // Не рисуем пустые будущие/архивные дни старше истории
           if (off < 0 && !state.history[dk]) continue;
 
-          // Добавляем разделитель перед прошлыми днями
           if (off < 0 && !pastDividerAdded) {
             const divider = document.createElement('div');
             divider.className = 'section-divider';
@@ -1226,8 +1212,7 @@ section:not(.hidden) {
             badgeClass = 'badge-pred';
             badgeLabel = 'Ожидается график';
           } else {
-            const pct = getForecastConfidence(dk, off);
-            badgeLabel = `Прогноз ~${pct}%`;
+            badgeLabel = `Прогноз ~${getForecastConfidence(dk, off)}%`;
           }
 
           const card = document.createElement('article');
@@ -1294,17 +1279,47 @@ section:not(.hidden) {
         const wrap = document.getElementById('reminderChips');
         wrap.innerHTML = '';
         const all = Array.from(new Set(PRESET_MINS.concat(state.reminderMinutes || []))).sort((a, b) => a - b);
+
         for (const m of all) {
+          const isCustom = !PRESET_MINS.includes(m);
+          const isActive = (state.reminderMinutes || []).includes(m);
+
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'chip-btn' + ((state.reminderMinutes || []).includes(m) ? ' active' : '');
-          btn.textContent = m + ' мин';
+          btn.className = 'chip-btn' + (isActive ? ' active' : '');
+          btn.style.display = 'inline-flex';
+          btn.style.alignItems = 'center';
+          btn.style.gap = '6px';
+
+          const label = document.createElement('span');
+          label.textContent = m + ' мин';
+          btn.appendChild(label);
+
           btn.addEventListener('click', () => {
             const set = new Set(state.reminderMinutes || []);
             if (set.has(m)) set.delete(m); else set.add(m);
             state.reminderMinutes = Array.from(set).sort((a, b) => a - b);
+            saveState();
             renderReminderChips();
           });
+
+          if (isCustom) {
+            const del = document.createElement('span');
+            del.textContent = '×';
+            del.title = 'Удалить';
+            del.style.fontWeight = '700';
+            del.style.opacity = '0.75';
+            del.style.paddingLeft = '2px';
+            del.addEventListener('click', (e) => {
+              e.stopPropagation();
+              state.reminderMinutes = (state.reminderMinutes || []).filter(x => x !== m);
+              saveState();
+              renderReminderChips();
+              showToast(`Удалено: ${m} мин`);
+            });
+            btn.appendChild(del);
+          }
+
           wrap.appendChild(btn);
         }
       }
@@ -1339,7 +1354,7 @@ section:not(.hidden) {
         });
       }
 
-      // Events
+      /* ================= EVENTS ================= */
       document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
         activeTab = b.dataset.tab;
         document.querySelectorAll('.tab-btn').forEach(x => x.classList.toggle('active', x.dataset.tab === activeTab));
@@ -1347,40 +1362,65 @@ section:not(.hidden) {
         if (activeTab === 'all') renderMatrix();
       }));
 
-      document.getElementById('themeBtn').addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; saveState(); renderAll(); });
+      document.getElementById('themeBtn').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        renderAll();
+      });
+
       document.getElementById('openQueueModalBtn').addEventListener('click', () => {
-        const g = document.getElementById('queueGrid'); g.innerHTML = '';
+        const g = document.getElementById('queueGrid');
+        g.innerHTML = '';
         QUEUES.forEach(q => {
           const b = document.createElement('button');
-          b.type = 'button'; b.className = 'queue-tile' + (q === state.queue ? ' selected' : '');
+          b.type = 'button';
+          b.className = 'queue-tile' + (q === state.queue ? ' selected' : '');
           b.innerHTML = '<div class="queue-tile-num">' + q + '</div>';
-          b.addEventListener('click', () => { state.queue = q; saveState(); document.getElementById('queueModal').classList.remove('open'); renderAll(); scheduleNativeOutageAlerts(); });
+          b.addEventListener('click', () => {
+            state.queue = q;
+            saveState();
+            document.getElementById('queueModal').classList.remove('open');
+            renderAll();
+            scheduleNativeOutageAlerts();
+          });
           g.appendChild(b);
         });
         document.getElementById('queueModal').classList.add('open');
       });
-      document.getElementById('closeQueueModalBtn').addEventListener('click', () => document.getElementById('queueModal').classList.remove('open'));
-      document.getElementById('notifyBtn').addEventListener('click', () => {
+
+      document.getElementById('closeQueueModalBtn').addEventListener('click', () => {
+        document.getElementById('queueModal').classList.remove('open');
+      });
+
+      document.getElementById('notifyBtn').addEventListener('click', async () => {
         state.notifyEnabled = !state.notifyEnabled;
         saveState();
         document.getElementById('notifyBtn').classList.toggle('active', state.notifyEnabled);
-        if (state.notifyEnabled) scheduleNativeOutageAlerts();
+        if (state.notifyEnabled) {
+          await scheduleNativeOutageAlerts();
+        } else {
+          await cancelAllNativeAlerts();
+        }
         showToast(state.notifyEnabled ? 'Уведомления включены' : 'Уведомления выключены');
       });
+
       document.getElementById('addCustomMinBtn').addEventListener('click', () => {
         const v = parseInt(document.getElementById('customMinInput').value, 10);
         if (v > 0 && v <= 720) {
           state.reminderMinutes = Array.from(new Set((state.reminderMinutes || []).concat([v]))).sort((a, b) => a - b);
           document.getElementById('customMinInput').value = '';
+          saveState();
           renderReminderChips();
         }
       });
+
       document.getElementById('saveNotifyBtn').addEventListener('click', () => {
         state.notifyOnRestore = document.getElementById('notifyRestoreChk').checked;
         saveState();
         scheduleNativeOutageAlerts();
         showToast('Настройки уведомлений сохранены');
       });
+
       document.getElementById('checkNowBtn').addEventListener('click', () => {
         state.syncUrl = document.getElementById('syncUrlInput').value.trim();
         state.syncIntervalMin = parseInt(document.getElementById('syncIntervalSelect').value, 10) || 0;
@@ -1389,6 +1429,7 @@ section:not(.hidden) {
         if (syncTimer) clearInterval(syncTimer);
         if (state.syncIntervalMin > 0) syncTimer = setInterval(() => checkRemoteSync(false), state.syncIntervalMin * 60000);
       });
+
       document.getElementById('parseImportBtn').addEventListener('click', () => {
         const raw = document.getElementById('importText').value
           .replace(/з\s*(\d{1,2}:\d{2})\s*до\s*(\d{1,2}:\d{2})/gi, '$1-$2')
@@ -1399,7 +1440,10 @@ section:not(.hidden) {
         for (const line of raw.split(/\r?\n/)) {
           const m = line.match(/([1-6]\.[12])\s*[:\-.]?\s*(.*)$/);
           if (!m) continue;
-          const ranges = (m[2].match(/\d{1,2}:\d{2}\s*[-–—−]\s*\d{1,2}:\d{2}/g) || []).map(parseInterval).filter(Boolean).map(iv => minToTime(iv.start) + '-' + minToTime(iv.end));
+          const ranges = (m[2].match(/\d{1,2}:\d{2}\s*[-–—−]\s*\d{1,2}:\d{2}/g) || [])
+            .map(parseInterval)
+            .filter(Boolean)
+            .map(iv => minToTime(iv.start) + '-' + minToTime(iv.end));
           if (ranges.length) found[m[1]] = ranges;
         }
         if (!dk || !Object.keys(found).length) { showToast('Не удалось распознать очереди'); return; }
@@ -1411,7 +1455,7 @@ section:not(.hidden) {
         showToast('Сохранено за ' + dk);
       });
 
-    // Мгновенная реакция на сеть + нативный слушатель Capacitor (если подключен)
+      /* ================= NETWORK LISTENERS & INIT ================= */
       if (window.Capacitor?.Plugins?.Network) {
         window.Capacitor.Plugins.Network.addListener('networkStatusChange', (status) => {
           if (!status.connected) setNetDot(false);
@@ -1429,12 +1473,10 @@ section:not(.hidden) {
       }
 
       renderAll();
-      // Сразу при запуске делаем реальную проверку сети и графиков
       checkRemoteSync(false);
-      // Автопроверка каждые 60 сек в реалтайме
       syncTimer = setInterval(() => checkRemoteSync(false), 60000);
       setInterval(renderStatus, 1000);
-      })();
+    })();
   </script>
 </body>
 </html>
