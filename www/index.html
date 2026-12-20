@@ -926,7 +926,7 @@ section:not(.hidden) {
                 if (tr.getTime() > nowMs) {
                   notifications.push({
                     id: idCounter++,
-                    channelId: 'svitlo_alerts_v2'
+                    channelId: 'svitlo_alerts_v2',
                     title: `Світло ЗП · ${state.queue}`,
                     body: `Включение через 5 мин (в ${minToTime(iv.end)})`,
                     schedule: { at: tr, allowWhileIdle: true }
