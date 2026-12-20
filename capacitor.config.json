@@ -4,7 +4,7 @@
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {
-    "url": "https://kirilo-the-spirit.github.io/svitlo/",
+    "url": "https://kirilo-the-spirit.github.io/svitlo/www/",
     "cleartext": false,
     "androidScheme": "https"
   },
