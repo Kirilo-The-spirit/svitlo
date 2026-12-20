@@ -73,9 +73,9 @@ function getTargetDateKeys(daysBack = MAX_DAYS) {
 }
 
 function parseDateFromHeader(fullText, postDateIso) {
-  // Берём только текст ДО первой строки с очередью, чтобы 1.1 не стало 01-01
+  // Режем текст ДО первого упоминания очереди (1.1: ... 6.2:) даже внутри цитаты или без переноса строки
   const header = fullText
-    .split(/^\s*(?:⚡\s*)?(?:черга|підчерга|очередь)?\s*[1-6]\.[12]\s*[:\-]/im)[0]
+    .split(/(?:^|[\s"'«»“”„>])(?:⚡\s*)?(?:черга|підчерга|очередь)?\s*[1-6]\.[12]\s*[:\-–—]/i)[0]
     .slice(0, 260)
     .toLowerCase();
 
@@ -83,7 +83,7 @@ function parseDateFromHeader(fullText, postDateIso) {
   const baseKey = toKyivDateKey(postDate);
   const [baseYear, baseMonth] = baseKey.split('-').map(Number);
 
-  // 1. "19 грудня" / "1 січня" с защитой перехода 2026 -> 2027
+  // 1. "19 грудня" / "1 січня" с защитой перехода года
   for (const [mName, mNum] of Object.entries(MONTHS)) {
     const m = header.match(new RegExp(`\\b(\\d{1,2})\\s+${mName}\\b`, 'i'));
     if (m) {
@@ -96,6 +96,28 @@ function parseDateFromHeader(fullText, postDateIso) {
       return `${year}-${mNum}-${String(day).padStart(2, '0')}`;
     }
   }
+
+  // 2. "19.12" / "19.12.2026" — только если НЕ следует двоеточие (защита от очередей 1.1: ... 6.2:)
+  const dm = header.match(/\b(\d{1,2})\.(\d{1,2})(?:\.(\d{4}))?\b(?!\s*:)/);
+  if (dm) {
+    const day = Number(dm[1]);
+    const month = Number(dm[2]);
+    if (day >= 1 && day <= 31 && month >= 1 && month <= 12) {
+      let year = dm[3] ? Number(dm[3]) : baseYear;
+      if (!dm[3]) {
+        if (baseMonth === 12 && month === 1) year += 1;
+        if (baseMonth === 1 && month === 12) year -= 1;
+      }
+      return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+  }
+
+  // 3. "на завтра"
+  if (/завтра/.test(header)) return addDaysToKey(baseKey, 1);
+
+  // 4. "сьогодні" / обновления
+  return baseKey;
+}
 
   // 2. "19.12" / "19.12.2026" только в заголовке
   const dm = header.match(/\b(\d{1,2})\.(\d{1,2})(?:\.(\d{4}))?\b/);
@@ -297,6 +319,8 @@ async function main() {
   const missingPastDates = targetPastKeys.filter(k => !db.days[k]);
 
   const collected = {};
+  const maxFutureKey = addDaysToKey(todayKey, 2);
+  
   const addResult = (dateKey, entry) => {
     if (dateKey < addDaysToKey(todayKey, -(MAX_DAYS + 1))) return;
     if (!collected[dateKey]) collected[dateKey] = [];
@@ -347,7 +371,7 @@ async function main() {
 
   const cutoffKey = addDaysToKey(todayKey, -MAX_DAYS);
   for (const k of Object.keys(db.days)) {
-    if (k < cutoffKey) delete db.days[k];
+    if (k < cutoffKey || k > maxFutureKey) delete db.days[k];
   }
 
   db.updatedAt = new Date().toISOString();
