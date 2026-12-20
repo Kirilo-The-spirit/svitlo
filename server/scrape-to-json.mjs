@@ -113,35 +113,6 @@ function parseDateFromHeader(fullText, postDateIso) {
   return baseKey;
 }
 
-  // 3. "на завтра"
-  if (/завтра/.test(header)) return addDaysToKey(baseKey, 1);
-
-  // 4. "сьогодні" / обновления
-  return baseKey;
-}
-
-  // 2. "19.12" / "19.12.2026" только в заголовке
-  const dm = header.match(/\b(\d{1,2})\.(\d{1,2})(?:\.(\d{4}))?\b/);
-  if (dm) {
-    const day = Number(dm[1]);
-    const month = Number(dm[2]);
-    if (day >= 1 && day <= 31 && month >= 1 && month <= 12) {
-      let year = dm[3] ? Number(dm[3]) : baseYear;
-      if (!dm[3]) {
-        if (baseMonth === 12 && month === 1) year += 1;
-        if (baseMonth === 1 && month === 12) year -= 1;
-      }
-      return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    }
-  }
-
-  // 3. "на завтра"
-  if (/завтра/.test(header)) return addDaysToKey(baseKey, 1);
-
-  // 4. "сьогодні" / обновления
-  return baseKey;
-}
-
 function parseQueuesFromText(text) {
   const found = {};
   const lines = text.split(/\r?\n/);
@@ -151,7 +122,6 @@ function parseQueuesFromText(text) {
     const line = raw.trim();
     if (!line) continue;
 
-    // Стоп-слова: отсекаем ГОП (00:00-24:00), дисклеймеры и подписи каналов
     if (/графіки\s+обмеження\s+потужності|\(гоп\)|актуальні\s+графіки|стабілізаційні\s+відключення|@prozaporizhzhia|@zaporizka_sish/i.test(line)) {
       curQ = null;
       continue;
@@ -267,11 +237,8 @@ async function fetchTelegram(src) {
     const blocks = html.split('tgme_widget_message_wrap').slice(1);
 
     for (const block of blocks) {
-      // Убираем ТОЛЬКО плашку-ссылку на предыдущее сообщение (reply),
-      // а сам текст поста и цитату <blockquote> оставляем целиком
       const cleanBlock = block.replace(/<a[^>]*class="tgme_widget_message_reply"[\s\S]*?<\/a>/gi, '');
 
-      // Достаём ВЕСЬ текст поста до блока футера сообщения (а не до первого </div>)
       const textMatch = cleanBlock.match(
         /class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)<div[^>]*class="tgme_widget_message_(?:footer|reactions|inline_keyboard)/i
       );
@@ -289,7 +256,6 @@ async function fetchTelegram(src) {
       const effectiveTs = new Date(postDate).getTime();
       const dateKey = parseDateFromHeader(text, postDate);
 
-      // Берём только самый свежий пост за эту дату
       if (!results[dateKey] || effectiveTs > results[dateKey].effectiveTs) {
         results[dateKey] = {
           source: src.name,
@@ -321,9 +287,10 @@ async function main() {
 
   const collected = {};
   const maxFutureKey = addDaysToKey(todayKey, 2);
-  
+
   const addResult = (dateKey, entry) => {
     if (dateKey < addDaysToKey(todayKey, -(MAX_DAYS + 1))) return;
+    if (dateKey > maxFutureKey) return;
     if (!collected[dateKey]) collected[dateKey] = [];
     collected[dateKey].push(entry);
   };
