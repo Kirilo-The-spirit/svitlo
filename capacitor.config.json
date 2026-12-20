@@ -1,9 +1,10 @@
 {
-"appId": "ua.svitlo.app",
+  "appId": "ua.svitlo.app",
   "appName": "Світло ЗП",
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {
+    "url": "https://kirilo-the-spirit.github.io/svitlo/",
     "cleartext": false,
     "androidScheme": "https"
   },
