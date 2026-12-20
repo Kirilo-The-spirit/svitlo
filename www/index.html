@@ -939,13 +939,12 @@ section:not(.hidden) {
         } catch {}
       }
 
-      const FALLBACK_URLS = [
-        'https://kirilo-the-spirit.github.io/svitlo/data/schedule.json',
+      const REMOTE_URLS = [
         'https://raw.githubusercontent.com/Kirilo-The-spirit/svitlo/main/data/schedule.json',
-        './schedule.json'
+        'https://kirilo-the-spirit.github.io/svitlo/data/schedule.json'
       ];
 
-      async function fetchWithTimeout(url, ms = 4000) {
+      async function fetchWithTimeout(url, ms = 5000) {
         const ctrl = new AbortController();
         const id = setTimeout(() => ctrl.abort(), ms);
         try {
@@ -955,7 +954,11 @@ section:not(.hidden) {
             signal: ctrl.signal
           });
           if (!resp.ok) throw new Error('HTTP ' + resp.status);
-          return await resp.json();
+          const json = await resp.json();
+          if (!json || !json.days || typeof json.days !== 'object') {
+            throw new Error('Bad JSON');
+          }
+          return json;
         } finally {
           clearTimeout(id);
         }
@@ -964,16 +967,16 @@ section:not(.hidden) {
       async function checkRemoteSync(manual) {
         const statusEl = document.getElementById('syncStatusText');
         const customUrl = (state.syncUrl || '').trim();
-        const urls = Array.from(new Set([customUrl, ...FALLBACK_URLS].filter(Boolean)));
+        const urls = Array.from(new Set([customUrl, ...REMOTE_URLS].filter(u => u && u.startsWith('http'))));
         if (manual && statusEl) statusEl.textContent = 'Проверка...';
 
         let data = null;
-        for (const url of urls) {
-          try {
-            data = await fetchWithTimeout(url, 1800);
-            if (data && data.days && typeof data.days === 'object') break;
-          } catch {
-            // пробуем запасную ссылку
+        try {
+          data = await Promise.any(urls.map(u => fetchWithTimeout(u, 5000)));
+        } catch {
+          // Фоллбэк на локальный ./schedule.json ТОЛЬКО если в памяти вообще нет графиков
+          if (!Object.keys(state.history).length) {
+            try { data = await fetchWithTimeout('./schedule.json', 2000); } catch {}
           }
         }
 
@@ -985,13 +988,21 @@ section:not(.hidden) {
         }
 
         setNetDot(true);
+        const now = getNow();
+        const todayKey = toDateKey(now);
+        const tomorrowKey = toDateKey(addDays(now, 1));
+        const maxFutureKey = toDateKey(addDays(now, 2));
+
+        // Чистим ошибочные будущие ключи (например 2027-01-01) из localStorage
+        for (const k of Object.keys(state.history)) {
+          if (k > maxFutureKey) delete state.history[k];
+        }
+
         const oldJson = JSON.stringify(state.history);
         let changed = false;
-        const todayKey = toDateKey(getNow());
-        const tomorrowKey = toDateKey(addDays(getNow(), 1));
 
         for (const [dk, rec] of Object.entries(data.days)) {
-          if (!rec || !rec.queues) continue;
+          if (!rec || !rec.queues || dk > maxFutureKey) continue;
           const prev = state.history[dk];
           const oldQ = (prev?.queues?.[state.queue] || []).slice().sort().join(',');
           const newQ = (rec.queues[state.queue] || []).slice().sort().join(',');
@@ -1013,7 +1024,8 @@ section:not(.hidden) {
           scheduleNativeOutageAlerts();
           if (!manual && changed) showToast('График обновлён');
         }
-        if (statusEl) statusEl.textContent = 'Актуально';
+        const updTime = formatPostTime(data.updatedAt);
+        if (statusEl) statusEl.textContent = updTime ? `Актуально · ${updTime}` : 'Актуально';
         if (manual) showToast(changed ? 'График обновлён!' : 'Изменений нет');
       }
 
