@@ -913,7 +913,7 @@ section:not(.hidden) {
                 if (tr.getTime() > nowMs) {
                   notifications.push({
                     id: idCounter++,
-                    channelId: 'svitlo_alerts_v2'
+                    channelId: 'svitlo_alerts_v2',
                     title: `Світло ЗП · ${state.queue}`,
                     body: `Отключение через ${mins} мин (${minToTime(iv.start)}–${minToTime(iv.end)})`,
                     schedule: { at: tr, allowWhileIdle: true }
@@ -941,7 +941,7 @@ section:not(.hidden) {
 
       const FALLBACK_URLS = [
         'https://kirilo-the-spirit.github.io/svitlo/data/schedule.json',
-        'https://raw.githubusercontent.com/Kirilo-The-spirit/svitlo/main/data/schedule.json'
+        'https://raw.githubusercontent.com/Kirilo-The-spirit/svitlo/main/data/schedule.json',
         './schedule.json'
       ];
 
@@ -1242,79 +1242,6 @@ section:not(.hidden) {
           const footerLeft = sched.status === 'forecast'
             ? shiftLabel
             : ((sched.source || 'ZOE') + (postTime ? ` · ${postTime}` : ''));
-
-          card.innerHTML =
-            '<div class="day-head">' +
-              '<div class="day-title-group">' +
-                '<span class="day-short">' + wd + '</span>' +
-                '<span class="day-date">' + datePart + '</span>' +
-              '</div>' +
-              '<div class="day-badges">' +
-                '<span class="badge badge-total">' + offHours + 'ч без</span>' +
-                '<span class="badge ' + badgeClass + '">' + badgeLabel + '</span>' +
-              '</div>' +
-            '</div>' +
-            '<div class="slot-rows">' + rows + '</div>' +
-            '<div class="timeline-24">' + segs + nowMarker + '</div>' +
-            '<div class="timeline-ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>' +
-            '<div class="day-footer-actions"><span>' + footerLeft + '</span><span>Со светом: ' + onHours + 'ч</span></div>';
-
-          list.appendChild(card);
-        }
-      }
-
-        const now = getNow();
-        const nowMin = now.getHours() * 60 + now.getMinutes();
-        const shiftInfo = detectShiftMinutes();
-        const shiftLabel = `Ротация +${(shiftInfo.minutes / 60).toFixed(shiftInfo.minutes % 60 === 0 ? 0 : 1)} ч/сутки`;
-        const offsets = [0, 1, 2, 3, -1, -2, -3, -4, -5, -6, -7];
-
-        for (const off of offsets) {
-          const d = addDays(now, off);
-          const dk = toDateKey(d);
-          const sched = getDaySchedule(dk, state.queue);
-          const { wd, datePart } = formatCardDate(d, off);
-          const totalMin = getTotalMinutes(sched.intervals);
-          const offHours = (totalMin / 60).toFixed(totalMin % 60 === 0 ? 0 : 1);
-          const onHours = ((1440 - totalMin) / 60).toFixed((1440 - totalMin) % 60 === 0 ? 0 : 1);
-
-          let badgeClass = 'badge-pred';
-          let badgeLabel = '';
-          if (sched.status === 'official') {
-            badgeClass = 'badge-fact';
-            badgeLabel = off < 0 ? 'Архив' : 'Официальный';
-          } else if (sched.status === 'conflict') {
-            badgeClass = 'badge-conflict';
-            badgeLabel = 'Расхождение';
-          } else if (sched.status === 'unverified') {
-            badgeClass = 'badge-fact';
-            badgeLabel = off === 0 ? 'Сегодня' : (off < 0 ? 'Архив' : 'Не подтверждён');
-          } else {
-            const pct = getForecastConfidence(dk);
-            badgeLabel = off === 0 ? `Нет поста (оценка ~${pct}%)` : `Прогноз ~${pct}%`;
-          }
-
-          const card = document.createElement('article');
-          card.className = 'day-card' + (off === 0 ? ' primary' : '') + (sched.status === 'forecast' ? ' forecast' : '');
-
-          const rows = sched.intervals.length
-            ? sched.intervals.map(iv => {
-                const isNow = off === 0 && nowMin >= iv.start && nowMin < iv.end;
-                return '<div class="slot-row' + (isNow ? ' active-now' : '') + '">' +
-                  '<span class="slot-dur">' + ((iv.end - iv.start) / 60).toFixed((iv.end - iv.start) % 60 === 0 ? 0 : 1) + ' ч</span>' +
-                  '<span class="slot-time">' + minToTime(iv.start) + ' – ' + minToTime(iv.end) + '</span>' +
-                '</div>';
-              }).join('')
-            : '<div class="text-muted">Отключений нет</div>';
-
-          const segs = sched.intervals.map(iv =>
-            '<div class="timeline-seg" style="left:' + (iv.start / 14.4).toFixed(2) + '%;width:' + ((iv.end - iv.start) / 14.4).toFixed(2) + '%"></div>'
-          ).join('');
-          const nowMarker = off === 0
-            ? '<div class="timeline-now" style="left:' + (nowMin / 14.4).toFixed(2) + '%"></div>'
-            : '';
-
-          const footerLeft = sched.status === 'forecast' ? shiftLabel : (sched.source || 'ZOE');
 
           card.innerHTML =
             '<div class="day-head">' +
