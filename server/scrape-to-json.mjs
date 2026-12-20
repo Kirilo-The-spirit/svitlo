@@ -237,18 +237,25 @@ async function fetchTelegram(src) {
   const results = {};
   try {
     const res = await fetch(src.url, {
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; SvitloZP-Bot/2.1)' }
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; SvitloZP-Bot/2.3)' }
     });
     if (!res.ok) return results;
     const html = await res.text();
     const blocks = html.split('tgme_widget_message_wrap').slice(1);
 
     for (const block of blocks) {
+      // Убираем ТОЛЬКО плашку-ссылку на предыдущее сообщение (reply),
+      // а сам текст поста и цитату <blockquote> оставляем целиком
       const cleanBlock = block.replace(/<a[^>]*class="tgme_widget_message_reply"[\s\S]*?<\/a>/gi, '');
-      const textMatch = cleanBlock.match(/tgme_widget_message_text[^>]*>([\s\S]*?)<\/div>/);
-      if (!textMatch) continue;
 
-      const text = stripHtml(textMatch[1]);
+      // Достаём ВЕСЬ текст поста до блока футера сообщения (а не до первого </div>)
+      const textMatch = cleanBlock.match(
+        /class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)<div[^>]*class="tgme_widget_message_(?:footer|reactions|inline_keyboard)/i
+      );
+      const rawHtml = textMatch ? textMatch[1] : null;
+      if (!rawHtml) continue;
+
+      const text = stripHtml(rawHtml);
       const rawQueues = parseQueuesFromText(text);
       if (!rawQueues) continue;
 
@@ -259,14 +266,17 @@ async function fetchTelegram(src) {
       const effectiveTs = new Date(postDate).getTime();
       const dateKey = parseDateFromHeader(text, postDate);
 
-      results[dateKey] = {
-        source: src.name,
-        official: src.official,
-        queues: rawQueues,
-        postDate,
-        effectiveTs,
-        isWeb: false
-      };
+      // Берём только самый свежий пост за эту дату
+      if (!results[dateKey] || effectiveTs > results[dateKey].effectiveTs) {
+        results[dateKey] = {
+          source: src.name,
+          official: src.official,
+          queues: rawQueues,
+          postDate,
+          effectiveTs,
+          isWeb: false
+        };
+      }
     }
   } catch (e) {
     console.error(`[${src.name}] error:`, e.message);
