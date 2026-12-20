@@ -29,7 +29,6 @@ jobs:
           if [ ! -d "android" ]; then
             npx cap add android
           fi
-          cp google-services.json android/app/google-services.json
           cp data/schedule.json www/schedule.json
           mkdir -p assets
           cp icon.png assets/icon.png
