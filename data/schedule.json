@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T07:21:05.527Z",
+  "updatedAt": "2026-12-21T07:25:56.838Z",
   "days": {
     "2026-12-13": {
       "status": "official",
@@ -160,7 +160,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-21T07:21:05.527Z",
+      "updatedAt": "2026-12-21T07:25:56.838Z",
       "queues": {
         "1.1": [
           "00:00-04:30",
@@ -234,7 +234,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-21T07:21:05.527Z",
+      "updatedAt": "2026-12-21T07:25:56.838Z",
       "queues": {
         "1.1": [
           "02:30-07:30",
@@ -311,7 +311,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-21T07:21:05.527Z",
+      "updatedAt": "2026-12-21T07:25:56.838Z",
       "queues": {
         "1.1": [
           "00:00-04:30",
@@ -386,7 +386,7 @@
         "@zaporizka_sish",
         "@ProZaporizhzhia"
       ],
-      "updatedAt": "2026-12-21T07:21:05.527Z",
+      "updatedAt": "2026-12-21T07:25:56.838Z",
       "queues": {
         "1.1": [
           "17:30-21:00"
@@ -421,26 +421,26 @@
     "2026-12-21": {
       "status": "community_update",
       "conflict": false,
-      "source": "@zaporizka_sish",
+      "source": "@ProZaporizhzhia",
       "official": false,
-      "sourcePostDate": "2026-12-21T07:10:43+00:00",
+      "sourcePostDate": "2026-12-21T07:25:12+00:00",
       "cancelledQueues": [],
       "sourcesChecked": [
         "@zaporizka_sish",
         "@ProZaporizhzhia"
       ],
-      "updatedAt": "2026-12-21T07:21:05.527Z",
+      "updatedAt": "2026-12-21T07:25:56.838Z",
       "queues": {
         "1.1": [
           "10:00-15:00",
           "19:00-24:00"
         ],
         "1.2": [
-          "12:00-17:00",
+          "13:00-17:00",
           "22:00-24:00"
         ],
         "2.1": [
-          "07:30-12:30",
+          "07:30-10:30",
           "16:30-20:30"
         ],
         "2.2": [
@@ -473,11 +473,10 @@
           "22:00-24:00"
         ],
         "6.1": [
-          "09:30-13:30",
           "17:30-22:30"
         ],
         "6.2": [
-          "09:30-13:30",
+          "10:00-13:30",
           "17:30-22:30"
         ]
       }
@@ -492,7 +491,7 @@
       "sourcesChecked": [
         "@ProZaporizhzhia"
       ],
-      "updatedAt": "2026-12-21T07:21:05.527Z",
+      "updatedAt": "2026-12-21T07:25:56.838Z",
       "queues": {
         "1.1": [
           "10:00-15:00",
