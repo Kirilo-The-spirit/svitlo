@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T11:01:52.124Z",
+  "updatedAt": "2026-12-21T11:06:05.120Z",
   "days": {
     "2026-12-13": {
       "status": "official",
@@ -160,7 +160,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-21T11:01:52.124Z",
+      "updatedAt": "2026-12-21T11:06:05.120Z",
       "queues": {
         "1.1": [
           "00:00-04:30",
@@ -234,7 +234,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-21T11:01:52.124Z",
+      "updatedAt": "2026-12-21T11:06:05.120Z",
       "queues": {
         "1.1": [
           "02:30-07:30",
@@ -311,7 +311,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-21T11:01:52.124Z",
+      "updatedAt": "2026-12-21T11:06:05.120Z",
       "queues": {
         "1.1": [
           "00:00-04:30",
@@ -385,7 +385,7 @@
         "@Zaporizhzhyaoblenergo_news",
         "@ProZaporizhzhia"
       ],
-      "updatedAt": "2026-12-21T11:01:52.124Z",
+      "updatedAt": "2026-12-21T11:06:05.120Z",
       "queues": {
         "1.1": [
           "17:30-21:00"
@@ -422,13 +422,13 @@
       "conflict": false,
       "source": "@zaporizka_sish",
       "official": false,
-      "sourcePostDate": "2026-12-21T09:47:28+00:00",
+      "sourcePostDate": "2026-12-21T11:03:16+00:00",
       "cancelledQueues": [],
       "sourcesChecked": [
         "@zaporizka_sish",
         "@ProZaporizhzhia"
       ],
-      "updatedAt": "2026-12-21T11:01:52.124Z",
+      "updatedAt": "2026-12-21T11:06:05.120Z",
       "queues": {
         "1.1": [
           "10:00-15:00",
@@ -455,7 +455,7 @@
           "23:30-24:00"
         ],
         "4.1": [
-          "14:00-18:00",
+          "15:00-18:00",
           "22:00-24:00"
         ],
         "4.2": [
@@ -490,7 +490,7 @@
       "sourcesChecked": [
         "@ProZaporizhzhia"
       ],
-      "updatedAt": "2026-12-21T11:01:52.124Z",
+      "updatedAt": "2026-12-21T11:06:05.120Z",
       "queues": {
         "1.1": [
           "10:00-15:00",
