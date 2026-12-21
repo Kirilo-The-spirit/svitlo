@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T14:51:07.900Z",
+  "updatedAt": "2026-12-21T14:56:16.949Z",
   "days": {
     "2026-12-13": {
       "status": "official",
@@ -160,7 +160,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-21T14:51:07.900Z",
+      "updatedAt": "2026-12-21T14:56:16.949Z",
       "queues": {
         "1.1": [
           "00:00-04:30",
@@ -234,7 +234,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-21T14:51:07.900Z",
+      "updatedAt": "2026-12-21T14:56:16.949Z",
       "queues": {
         "1.1": [
           "02:30-07:30",
@@ -311,7 +311,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-21T14:51:07.900Z",
+      "updatedAt": "2026-12-21T14:56:16.949Z",
       "queues": {
         "1.1": [
           "00:00-04:30",
@@ -385,7 +385,7 @@
         "@Zaporizhzhyaoblenergo_news",
         "@ProZaporizhzhia"
       ],
-      "updatedAt": "2026-12-21T14:51:07.900Z",
+      "updatedAt": "2026-12-21T14:56:16.949Z",
       "queues": {
         "1.1": [
           "17:30-21:00"
@@ -420,15 +420,14 @@
     "2026-12-21": {
       "status": "community_update",
       "conflict": false,
-      "source": "@zaporizka_sish",
+      "source": "@ProZaporizhzhia",
       "official": false,
-      "sourcePostDate": "2026-12-21T13:38:32+00:00",
+      "sourcePostDate": "2026-12-21T13:37:59+00:00",
       "cancelledQueues": [],
       "sourcesChecked": [
-        "@zaporizka_sish",
         "@ProZaporizhzhia"
       ],
-      "updatedAt": "2026-12-21T14:51:07.900Z",
+      "updatedAt": "2026-12-21T14:56:16.949Z",
       "queues": {
         "1.1": [
           "10:00-15:00",
@@ -488,7 +487,7 @@
       "sourcesChecked": [
         "@ProZaporizhzhia"
       ],
-      "updatedAt": "2026-12-21T14:51:07.900Z",
+      "updatedAt": "2026-12-21T14:56:16.949Z",
       "queues": {
         "1.1": [
           "10:00-15:00",
