@@ -326,6 +326,9 @@
     }
     .panel-collapsible[open] summary::after { transform: rotate(180deg); }
     .panel-collapsible[open] summary { margin-bottom: 12px; }
+    .panel-collapsible[open] > *:not(summary) {
+      animation: tabFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
     .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } }
@@ -360,11 +363,24 @@
     .history-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
     .history-hours { font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
     .history-details {
-      display: none; padding: 0 12px 10px; border-top: 1px solid var(--border);
-      font-size: 12.5px; color: var(--text-secondary); padding-top: 8px;
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      padding: 0 12px;
+      border-top: 0 solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-secondary);
       font-variant-numeric: tabular-nums;
+      transition: max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.22s ease,
+                  padding 0.28s ease;
     }
-    .history-item.open .history-details { display: block; }
+    .history-item.open .history-details {
+      max-height: 260px;
+      opacity: 1;
+      padding: 8px 12px 10px;
+      border-top-width: 1px;
+    }
 
     .source-list { display: flex; flex-direction: column; gap: 9px; }
     .source-card {
@@ -629,13 +645,11 @@
 
       const QUEUES = ['1.1','1.2','2.1','2.2','3.1','3.2','4.1','4.2','5.1','5.2','6.1','6.2'];
       const PRESET_MINS = [5, 10, 15, 30, 50, 60, 120];
+      const TAB_ORDER = ['schedule', 'all', 'predict', 'sources'];
       const STORAGE_KEY = 'zp_svitlo_live_v4';
       const MAX_HISTORY_DAYS = 14;
       const OFFICIAL_SYNC_URL = 'https://raw.githubusercontent.com/Kirilo-The-spirit/svitlo/main/data/schedule.json';
-      const REMOTE_URLS = [
-        OFFICIAL_SYNC_URL,
-        'https://kirilo-the-spirit.github.io/svitlo/data/schedule.json'
-      ];
+      const FALLBACK_SYNC_URL = 'https://kirilo-the-spirit.github.io/svitlo/data/schedule.json';
 
       const defaultState = {
         lang: 'ru',
@@ -935,6 +949,14 @@
         document.getElementById('queueModal').classList.remove('open');
       }
 
+      function switchTab(tabId) {
+        if (!TAB_ORDER.includes(tabId) || activeTab === tabId) return;
+        activeTab = tabId;
+        document.querySelectorAll('.tab-btn').forEach(x => x.classList.toggle('active', x.dataset.tab === activeTab));
+        TAB_ORDER.forEach(id => document.getElementById('view-' + id).classList.toggle('hidden', id !== activeTab));
+        if (activeTab === 'all') renderMatrix();
+      }
+
       /* ================= NOTIFICATIONS ================= */
       async function cancelAllNativeAlerts() {
         const ln = window.Capacitor?.Plugins?.LocalNotifications;
@@ -1061,15 +1083,20 @@
 
       async function checkRemoteSync(manual) {
         const statusEl = document.getElementById('syncStatusText');
-        const urls = Array.from(new Set(REMOTE_URLS.filter(u => u && u.startsWith('http'))));
         if (manual && statusEl) statusEl.textContent = 'Проверка...';
 
         let data = null;
         try {
-          data = await Promise.any(urls.map(u => fetchWithTimeout(u, 5000)));
+          // Сначала всегда берём свежий файл с raw.githubusercontent.com
+          data = await fetchWithTimeout(OFFICIAL_SYNC_URL, 5000);
         } catch {
-          if (!Object.keys(state.history).length) {
-            try { data = await fetchWithTimeout('./schedule.json', 2000); } catch {}
+          // И только если он недоступен — пробуем GitHub Pages
+          try {
+            data = await fetchWithTimeout(FALLBACK_SYNC_URL, 5000);
+          } catch {
+            if (!Object.keys(state.history).length) {
+              try { data = await fetchWithTimeout('./schedule.json', 2000); } catch {}
+            }
           }
         }
 
@@ -1436,11 +1463,43 @@
 
       /* ================= EVENTS ================= */
       document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
-        activeTab = b.dataset.tab;
-        document.querySelectorAll('.tab-btn').forEach(x => x.classList.toggle('active', x.dataset.tab === activeTab));
-        ['schedule', 'all', 'predict', 'sources'].forEach(id => document.getElementById('view-' + id).classList.toggle('hidden', id !== activeTab));
-        if (activeTab === 'all') renderMatrix();
+        switchTab(b.dataset.tab);
       }));
+
+      // Свайпы влево/вправо между вкладками
+      let touchStartX = 0;
+      let touchStartY = 0;
+      document.addEventListener('touchstart', (e) => {
+        if (e.target.closest('input, textarea, select, .modal')) return;
+        touchStartX = e.changedTouches[0].screenX;
+        touchStartY = e.changedTouches[0].screenY;
+      }, { passive: true });
+
+      document.addEventListener('touchend', (e) => {
+        if (e.target.closest('input, textarea, select, .modal')) return;
+        const dx = e.changedTouches[0].screenX - touchStartX;
+        const dy = e.changedTouches[0].screenY - touchStartY;
+        if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+        const idx = TAB_ORDER.indexOf(activeTab);
+        if (dx < 0 && idx < TAB_ORDER.length - 1) switchTab(TAB_ORDER[idx + 1]);
+        if (dx > 0 && idx > 0) switchTab(TAB_ORDER[idx - 1]);
+      }, { passive: true });
+
+      // Кнопка "Назад" на Android (Capacitor)
+      if (window.Capacitor?.Plugins?.App) {
+        window.Capacitor.Plugins.App.addListener('backButton', () => {
+          const modal = document.getElementById('queueModal');
+          if (modal.classList.contains('open')) {
+            closeQueueModal();
+            return;
+          }
+          if (activeTab !== 'schedule') {
+            switchTab('schedule');
+            return;
+          }
+          window.Capacitor.Plugins.App.exitApp();
+        });
+      }
 
       document.getElementById('themeBtn').addEventListener('click', () => {
         state.theme = state.theme === 'dark' ? 'light' : 'dark';
@@ -1471,17 +1530,14 @@
 
       document.getElementById('closeQueueModalBtn').addEventListener('click', closeQueueModal);
 
-      // Закрытие по клику на затемнённую область за окном
       document.getElementById('queueModal').addEventListener('click', (e) => {
         if (e.target === e.currentTarget) closeQueueModal();
       });
 
-      // Закрытие по Escape
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') closeQueueModal();
       });
 
-      // Копирование ссылки на JSON-фид
       document.getElementById('copySyncUrlBtn').addEventListener('click', async () => {
         const btn = document.getElementById('copySyncUrlBtn');
         try {
