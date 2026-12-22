@@ -73,29 +73,29 @@ function getTargetDateKeys(daysBack = MAX_DAYS) {
 }
 
 function parseDateFromHeader(fullText, postDateIso) {
-  const header = fullText
-    .split(/(?:^|[\s"'«»“”„>])(?:⚡\s*)?(?:черга|підчерга|очередь)?\s*[1-6]\.[12]\s*[:\-–—]/i)[0]
-    .slice(0, 260)
-    .toLowerCase();
-
+  const head = fullText.slice(0, 450).toLowerCase();
   const postDate = postDateIso ? new Date(postDateIso) : new Date();
   const baseKey = toKyivDateKey(postDate);
   const [baseYear, baseMonth] = baseKey.split('-').map(Number);
 
+  // 1. Явная дата словом ("23 грудня") — без \b, т.к. \b не работает с кириллицей
   for (const [mName, mNum] of Object.entries(MONTHS)) {
-    const m = header.match(new RegExp(`\\b(\\d{1,2})\\s+${mName}\\b`, 'i'));
+    const re = new RegExp(`(?:^|[^\\d])(\\d{1,2})\\s+${mName}(?=$|[^а-яіїєґa-z])`, 'i');
+    const m = head.match(re);
     if (m) {
       const day = Number(m[1]);
       const month = Number(mNum);
-      if (day < 1 || day > 31) continue;
-      let year = baseYear;
-      if (baseMonth === 12 && month === 1) year += 1;
-      if (baseMonth === 1 && month === 12) year -= 1;
-      return `${year}-${mNum}-${String(day).padStart(2, '0')}`;
+      if (day >= 1 && day <= 31) {
+        let year = baseYear;
+        if (baseMonth === 12 && month === 1) year += 1;
+        if (baseMonth === 1 && month === 12) year -= 1;
+        return { dateKey: `${year}-${mNum}-${String(day).padStart(2, '0')}`, hasExplicitDate: true };
+      }
     }
   }
 
-  const dm = header.match(/\b(\d{1,2})\.(\d{1,2})(?:\.(\d{4}))?\b(?!\s*:)/);
+  // 2. Явная дата цифрами ("23.12" или "23.12.2026")
+  const dm = head.match(/(?:^|[^\d])(\d{1,2})\.(\d{1,2})(?:\.(\d{4}))?(?!\s*:)(?=$|[^\d])/);
   if (dm) {
     const day = Number(dm[1]);
     const month = Number(dm[2]);
@@ -105,12 +105,17 @@ function parseDateFromHeader(fullText, postDateIso) {
         if (baseMonth === 12 && month === 1) year += 1;
         if (baseMonth === 1 && month === 12) year -= 1;
       }
-      return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      return { dateKey: `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`, hasExplicitDate: true };
     }
   }
 
-  if (/завтра/.test(header)) return addDaysToKey(baseKey, 1);
-  return baseKey;
+  // 3. Явное указание "на завтра" — важнее слова "оновлено"
+  if (/на\s+завтра|завтра\s+діятимуть|завтра\s+по\s+запоріз|гпв\s+на\s+завтра|(?:^|[^а-яіїєґa-z])завтра(?=$|[^а-яіїєґa-z])/i.test(head)) {
+    return { dateKey: addDaysToKey(baseKey, 1), hasExplicitDate: true };
+  }
+
+  // 4. По умолчанию — дата публикации поста (сегодня для этого поста)
+  return { dateKey: baseKey, hasExplicitDate: false };
 }
 
 function parseQueuesFromText(text) {
@@ -146,7 +151,7 @@ function parseQueuesFromText(text) {
     }
   }
 
-  return Object.keys(found).length >= 4 ? found : null;
+  return Object.keys(found).length >= 1 ? found : null;
 }
 
 function normalizeFullQueues(partialQueues) {
@@ -163,12 +168,9 @@ function normalizeFullQueues(partialQueues) {
   return { queues: full, cancelledQueues };
 }
 
-function queuesEqual(a, b) {
-  return QUEUES.every(q => {
-    const arrA = (a[q] || []).slice().sort().join(',');
-    const arrB = (b[q] || []).slice().sort().join(',');
-    return arrA === arrB;
-  });
+function areQueuesEqual(a, b) {
+  if (!a || !b) return false;
+  return QUEUES.every(q => JSON.stringify(a[q] || []) === JSON.stringify(b[q] || []));
 }
 
 async function fetchZoeSite(missingPastDates) {
@@ -182,7 +184,7 @@ async function fetchZoeSite(missingPastDates) {
 
     try {
       const res = await fetch(url, {
-        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; SvitloZP-Bot/2.1)' }
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; SvitloZP-Bot/2.4)' }
       });
       if (!res.ok) break;
       const html = await res.text();
@@ -194,8 +196,8 @@ async function fetchZoeSite(missingPastDates) {
         const rawQueues = parseQueuesFromText(sec);
         if (!rawQueues) continue;
 
-        const header = sec.slice(0, 220);
-        const dateKey = parseDateFromHeader(header, null);
+        const header = sec.slice(0, 260);
+        const { dateKey } = parseDateFromHeader(header, null);
         const updMatch = header.match(/оновлено\s*(\d{1,2}):(\d{2})/i);
         const updatedTime = updMatch ? `${updMatch[1].padStart(2, '0')}:${updMatch[2]}` : null;
 
@@ -223,6 +225,7 @@ async function fetchZoeSite(missingPastDates) {
       break;
     }
   }
+  console.log(`[zoe.com.ua] найдено дней: ${Object.keys(results).length}`);
   return results;
 }
 
@@ -230,13 +233,14 @@ async function fetchTelegram(src) {
   const results = {};
   try {
     const res = await fetch(src.url, {
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; SvitloZP-Bot/2.3)' }
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; SvitloZP-Bot/2.4)' }
     });
     if (!res.ok) return results;
     const html = await res.text();
     const blocks = html.split('tgme_widget_message_wrap').slice(1);
 
     for (const block of blocks) {
+      // Удаляем блок реплая, чтобы не тянуть старый график из цитаты
       const cleanBlock = block.replace(/<a[^>]*class="tgme_widget_message_reply"[\s\S]*?<\/a>/gi, '');
 
       const textMatch = cleanBlock.match(
@@ -254,7 +258,32 @@ async function fetchTelegram(src) {
 
       const postDate = dtMatch[1];
       const effectiveTs = new Date(postDate).getTime();
-      const dateKey = parseDateFromHeader(text, postDate);
+      let { dateKey, hasExplicitDate } = parseDateFromHeader(text, postDate);
+
+      const postDt = new Date(postDate);
+      const postHour = Number(
+        new Intl.DateTimeFormat('en-GB', { timeZone: KYIV_TZ, hour: '2-digit', hour12: false }).format(postDt)
+      );
+
+      // Если даты нет, а есть слово "оновлено"/"обновлено" — это обновление на СЕГОДНЯ, не переносим на завтра
+      const isExplicitUpdate = /оновлено|змінено|скориговано|обновлено/i.test(text.slice(0, 220));
+      const queueCount = Object.keys(rawQueues).length;
+
+      // Эвристика на завтра срабатывает ТОЛЬКО если:
+      // - нет явной даты и нет слова "оновлено"
+      // - пост после 19:00
+      // - в посте почти полный график (>= 8 очередей)
+      // - и все интервалы уже прошли относительно часа публикации
+      if (!hasExplicitDate && !isExplicitUpdate && queueCount >= 8 && dateKey === toKyivDateKey(postDt) && postHour >= 19) {
+        const allRanges = Object.values(rawQueues).flat();
+        const maxEndHour = Math.max(...allRanges.map(r => {
+          const endPart = r.split('-')[1] || '00:00';
+          return Number(endPart.split(':')[0]);
+        }));
+        if (maxEndHour <= postHour) {
+          dateKey = addDaysToKey(dateKey, 1);
+        }
+      }
 
       if (!results[dateKey] || effectiveTs > results[dateKey].effectiveTs) {
         results[dateKey] = {
@@ -306,27 +335,25 @@ async function main() {
   for (const [dateKey, entries] of Object.entries(collected)) {
     const sorted = entries.slice().sort((a, b) => {
       const diff = b.effectiveTs - a.effectiveTs;
-      if (Math.abs(diff) <= 1 * 60 * 1000) {
-        if (a.isWeb !== b.isWeb) return a.isWeb ? -1 : 1;
+      if (Math.abs(diff) <= 60 * 1000) {
         if (a.official !== b.official) return a.official ? -1 : 1;
       }
       return diff;
     });
 
     const primary = sorted[0];
-    const officialEntry = entries.find(e => e.official);
-    const otherEntry = entries.find(e => !e.official);
+    const { queues, cancelledQueues } = normalizeFullQueues(primary.queues);
 
-    let status = primary.official ? 'official' : 'community_update';
-    let conflict = false;
-    if (officialEntry && otherEntry && !queuesEqual(officialEntry.queues, otherEntry.queues)) {
-      conflict = true;
+    // Если в базе уже есть официальный график за этот день с точно такими же очередями —
+    // не перезаписываем его копипастой из паблика
+    const existing = db.days[dateKey];
+    if (existing && existing.official && !primary.official && areQueuesEqual(existing.queues, queues)) {
+      continue;
     }
 
-    const { queues, cancelledQueues } = normalizeFullQueues(primary.queues);
     db.days[dateKey] = {
-      status,
-      conflict,
+      status: primary.official ? 'official' : 'community_update',
+      conflict: false,
       source: primary.source,
       official: Boolean(primary.official),
       sourcePostDate: primary.postDate,
