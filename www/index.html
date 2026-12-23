@@ -1634,8 +1634,8 @@
       }
 
       renderAll();
-      scheduleNativeOutageAlerts();
       checkRemoteSync(false);
+      scheduleNativeOutageAlerts();
       syncTimer = setInterval(() => checkRemoteSync(false), 60000);
       setInterval(renderStatus, 1000);
     })();
