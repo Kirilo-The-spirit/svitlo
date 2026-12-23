@@ -1633,9 +1633,10 @@
         navigator.serviceWorker.register('sw.js').catch(() => {});
       }
 
-      renderAll();
-      checkRemoteSync(false);
-      scheduleNativeOutageAlerts();
+     renderAll();
+      checkRemoteSync(false).then(() => {
+        scheduleNativeOutageAlerts();
+      });
       syncTimer = setInterval(() => checkRemoteSync(false), 60000);
       setInterval(renderStatus, 1000);
     })();
