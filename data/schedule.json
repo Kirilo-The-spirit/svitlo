@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T06:36:10.399Z",
+  "updatedAt": "2026-12-23T06:41:09.616Z",
   "days": {
     "2026-12-13": {
       "status": "official",
@@ -378,7 +378,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-23T06:36:10.399Z",
+      "updatedAt": "2026-12-23T06:41:09.616Z",
       "queues": {
         "1.1": [
           "00:00-04:30",
@@ -445,7 +445,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-23T06:36:10.399Z",
+      "updatedAt": "2026-12-23T06:41:09.616Z",
       "queues": {
         "1.1": [
           "01:00-06:00",
@@ -521,7 +521,7 @@
         "@Zaporizhzhyaoblenergo_news",
         "@ProZaporizhzhia"
       ],
-      "updatedAt": "2026-12-23T06:36:10.399Z",
+      "updatedAt": "2026-12-23T06:41:09.616Z",
       "queues": {
         "1.1": [],
         "1.2": [
@@ -566,21 +566,21 @@
       "conflict": false,
       "source": "@ProZaporizhzhia",
       "official": false,
-      "sourcePostDate": "2026-12-23T03:23:10+00:00",
+      "sourcePostDate": "2026-12-23T06:36:26+00:00",
       "cancelledQueues": [],
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news",
         "@zaporizka_sish",
         "@ProZaporizhzhia"
       ],
-      "updatedAt": "2026-12-23T06:36:10.399Z",
+      "updatedAt": "2026-12-23T06:41:09.616Z",
       "queues": {
         "1.1": [
           "11:00-16:00",
           "23:00-24:00"
         ],
         "1.2": [
-          "08:30-11:30",
+          "10:00-11:30",
           "18:30-23:30"
         ],
         "2.1": [
@@ -599,11 +599,11 @@
           "15:30-20:30"
         ],
         "4.2": [
-          "08:30-13:30",
+          "10:00-13:30",
           "22:00-24:00"
         ],
         "5.1": [
-          "08:30-11:30",
+          "10:00-11:30",
           "18:00-23:00"
         ],
         "5.2": [
@@ -613,7 +613,7 @@
           "14:00-19:00"
         ],
         "6.2": [
-          "09:30-14:30",
+          "10:00-14:30",
           "22:30-24:00"
         ]
       }
