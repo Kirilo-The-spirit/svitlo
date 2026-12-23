@@ -957,7 +957,31 @@
         if (activeTab === 'all') renderMatrix();
       }
 
-      /* ================= NOTIFICATIONS ================= */
+     /* ================= NOTIFICATIONS ================= */
+      let instantNotifySeq = 9000;
+
+      async function ensureNotifyChannel() {
+        const ln = window.Capacitor?.Plugins?.LocalNotifications;
+        if (!ln) return null;
+        try {
+          const perm = await ln.checkPermissions();
+          if (perm.display !== 'granted') {
+            const req = await ln.requestPermissions();
+            if (req.display !== 'granted') return null;
+          }
+          await ln.createChannel({
+            id: 'svitlo_alerts_v2',
+            name: 'Світло ЗП — сповіщення',
+            description: 'Зміни графіків та нагадування про відключення',
+            importance: 5,
+            vibration: true
+          });
+          return ln;
+        } catch {
+          return null;
+        }
+      }
+
       async function cancelAllNativeAlerts() {
         const ln = window.Capacitor?.Plugins?.LocalNotifications;
         if (!ln) return;
@@ -971,21 +995,21 @@
 
       async function sendNotification(title, body) {
         if (!state.notifyEnabled) return;
-        try {
-          const ln = window.Capacitor?.Plugins?.LocalNotifications;
-          if (ln) {
+        const ln = await ensureNotifyChannel();
+        if (ln) {
+          try {
             await ln.schedule({
               notifications: [{
-                id: Math.floor(Date.now() % 2000000000),
+                id: instantNotifySeq++,
                 channelId: 'svitlo_alerts_v2',
                 title,
                 body,
-                schedule: { allowWhileIdle: true }
+                schedule: { at: new Date(Date.now() + 500), allowWhileIdle: true }
               }]
             });
             return;
-          }
-        } catch {}
+          } catch {}
+        }
         if ('Notification' in window && Notification.permission === 'granted') {
           try { new Notification(title, { body }); } catch {}
         }
@@ -996,27 +1020,10 @@
           await cancelAllNativeAlerts();
           return;
         }
-        const ln = window.Capacitor?.Plugins?.LocalNotifications;
+        const ln = await ensureNotifyChannel();
         if (!ln) return;
         try {
-          const perm = await ln.checkPermissions();
-          if (perm.display !== 'granted') {
-            const req = await ln.requestPermissions();
-            if (req.display !== 'granted') {
-              showToast('Нет разрешения на уведомления в настройках Android');
-              return;
-            }
-          }
-          await ln.createChannel({
-            id: 'svitlo_alerts_v2',
-            name: 'Світло ЗП — сповіщення',
-            description: 'Зміни графіків та нагадування про відключення',
-            importance: 5,
-            vibration: true
-          });
-
           await cancelAllNativeAlerts();
-
           const notifications = [];
           const now = getNow(), nowMs = now.getTime();
           let idCounter = 2000;
@@ -1630,10 +1637,21 @@
       });
 
       if ('serviceWorker' in navigator && location.protocol === 'https:') {
-        navigator.serviceWorker.register('sw.js').catch(() => {});
+        navigator.serviceWorker.register('sw.js').then(async (reg) => {
+          if ('periodicSync' in reg) {
+            try {
+              await reg.periodicSync.register('svitlo-schedule-sync', {
+                minInterval: 15 * 60 * 1000
+              });
+            } catch {}
+          }
+        }).catch(() => {});
+        navigator.serviceWorker.addEventListener('message', (event) => {
+          if (event.data?.type === 'SCHEDULE_UPDATED') checkRemoteSync(false);
+        });
       }
 
-     renderAll();
+      renderAll();
       checkRemoteSync(false).then(() => {
         scheduleNativeOutageAlerts();
       });
