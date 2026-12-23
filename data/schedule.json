@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T07:46:41.647Z",
+  "updatedAt": "2026-12-23T07:51:09.811Z",
   "days": {
     "2026-12-13": {
       "status": "official",
@@ -445,7 +445,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-23T07:46:41.647Z",
+      "updatedAt": "2026-12-23T07:51:09.810Z",
       "queues": {
         "1.1": [
           "01:00-06:00",
@@ -521,7 +521,7 @@
         "@Zaporizhzhyaoblenergo_news",
         "@ProZaporizhzhia"
       ],
-      "updatedAt": "2026-12-23T07:46:41.647Z",
+      "updatedAt": "2026-12-23T07:51:09.811Z",
       "queues": {
         "1.1": [],
         "1.2": [
@@ -573,7 +573,7 @@
         "@zaporizka_sish",
         "@ProZaporizhzhia"
       ],
-      "updatedAt": "2026-12-23T07:46:41.647Z",
+      "updatedAt": "2026-12-23T07:51:09.811Z",
       "queues": {
         "1.1": [
           "13:30-16:00",
