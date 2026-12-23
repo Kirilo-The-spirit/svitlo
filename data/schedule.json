@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T03:21:09.583Z",
+  "updatedAt": "2026-12-23T03:25:49.917Z",
   "days": {
     "2026-12-13": {
       "status": "official",
@@ -378,7 +378,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-23T03:21:09.583Z",
+      "updatedAt": "2026-12-23T03:25:49.917Z",
       "queues": {
         "1.1": [
           "00:00-04:30",
@@ -445,7 +445,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-23T03:21:09.583Z",
+      "updatedAt": "2026-12-23T03:25:49.917Z",
       "queues": {
         "1.1": [
           "01:00-06:00",
@@ -531,7 +531,7 @@
         "@zaporizka_sish",
         "@ProZaporizhzhia"
       ],
-      "updatedAt": "2026-12-23T03:21:09.583Z",
+      "updatedAt": "2026-12-23T03:25:49.917Z",
       "queues": {
         "1.1": [],
         "1.2": [],
@@ -556,21 +556,21 @@
       "conflict": false,
       "source": "@ProZaporizhzhia",
       "official": false,
-      "sourcePostDate": "2026-12-22T22:53:58+00:00",
+      "sourcePostDate": "2026-12-23T03:23:10+00:00",
       "cancelledQueues": [],
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news",
         "@zaporizka_sish",
         "@ProZaporizhzhia"
       ],
-      "updatedAt": "2026-12-23T03:21:09.583Z",
+      "updatedAt": "2026-12-23T03:25:49.917Z",
       "queues": {
         "1.1": [
           "11:00-16:00",
           "23:00-24:00"
         ],
         "1.2": [
-          "06:30-11:30",
+          "08:30-11:30",
           "18:30-23:30"
         ],
         "2.1": [
@@ -586,7 +586,6 @@
           "17:30-22:30"
         ],
         "4.1": [
-          "04:00-09:00",
           "15:30-20:30"
         ],
         "4.2": [
@@ -594,14 +593,13 @@
           "22:00-24:00"
         ],
         "5.1": [
-          "06:30-11:30",
+          "08:30-11:30",
           "18:00-23:00"
         ],
         "5.2": [
           "13:00-18:00"
         ],
         "6.1": [
-          "02:00-04:30",
           "14:00-19:00"
         ],
         "6.2": [
