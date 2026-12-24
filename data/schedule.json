@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T05:46:07.062Z",
+  "updatedAt": "2026-12-24T05:51:00.292Z",
   "days": {
     "2026-12-13": {
       "status": "official",
@@ -445,7 +445,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-24T05:46:07.062Z",
+      "updatedAt": "2026-12-24T05:51:00.292Z",
       "queues": {
         "1.1": [
           "01:00-06:00",
@@ -518,7 +518,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-24T05:46:07.062Z",
+      "updatedAt": "2026-12-24T05:51:00.292Z",
       "queues": {
         "1.1": [
           "05:30-10:30",
@@ -596,7 +596,7 @@
         "@Zaporizhzhyaoblenergo_news",
         "@ProZaporizhzhia"
       ],
-      "updatedAt": "2026-12-24T05:46:07.062Z",
+      "updatedAt": "2026-12-24T05:51:00.292Z",
       "queues": {
         "1.1": [],
         "1.2": [],
@@ -619,23 +619,23 @@
     "2026-12-24": {
       "status": "community_update",
       "conflict": false,
-      "source": "@zaporizka_sish",
+      "source": "@ProZaporizhzhia",
       "official": false,
-      "sourcePostDate": "2026-12-24T05:41:44+00:00",
+      "sourcePostDate": "2026-12-24T05:49:22+00:00",
       "cancelledQueues": [],
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news",
         "@zaporizka_sish",
         "@ProZaporizhzhia"
       ],
-      "updatedAt": "2026-12-24T05:46:07.062Z",
+      "updatedAt": "2026-12-24T05:51:00.292Z",
       "queues": {
         "1.1": [
           "11:00-16:00",
           "23:00-24:00"
         ],
         "1.2": [
-          "08:30-11:30",
+          "09:30-11:30",
           "18:30-23:30"
         ],
         "2.1": [
@@ -655,7 +655,7 @@
           "22:30-24:00"
         ],
         "4.2": [
-          "08:30-13:30",
+          "09:30-13:30",
           "18:30-23:30"
         ],
         "5.1": [
@@ -683,7 +683,7 @@
       "sourcesChecked": [
         "@ProZaporizhzhia"
       ],
-      "updatedAt": "2026-12-24T05:46:07.062Z",
+      "updatedAt": "2026-12-24T05:51:00.292Z",
       "queues": {
         "1.1": [
           "11:00-16:00",
