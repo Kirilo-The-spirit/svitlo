@@ -982,13 +982,18 @@
         }
       }
 
-      async function cancelAllNativeAlerts() {
+      async function cancelAllNativeAlerts(onlyScheduled = false) {
         const ln = window.Capacitor?.Plugins?.LocalNotifications;
         if (!ln) return;
         try {
           const pending = await ln.getPending();
           if (pending.notifications?.length) {
-            await ln.cancel({ notifications: pending.notifications.map(n => ({ id: n.id })) });
+            const toCancel = onlyScheduled
+              ? pending.notifications.filter(n => n.id < 9000)
+              : pending.notifications;
+            if (toCancel.length) {
+              await ln.cancel({ notifications: toCancel.map(n => ({ id: n.id })) });
+            }
           }
         } catch {}
       }
@@ -1017,7 +1022,7 @@
 
       async function scheduleNativeOutageAlerts() {
         if (!state.notifyEnabled) {
-          await cancelAllNativeAlerts();
+          await cancelAllNativeAlerts(true);
           return;
         }
         const ln = await ensureNotifyChannel();
@@ -1126,6 +1131,7 @@
 
         const oldJson = JSON.stringify(state.history);
         let changed = false;
+        const pendingAlerts = [];
 
         for (const [dk, rec] of Object.entries(data.days)) {
           if (!rec || !rec.queues || dk > maxFutureKey) continue;
@@ -1134,11 +1140,11 @@
           const newQ = (rec.queues[state.queue] || []).slice().sort().join(',');
           state.history[dk] = rec;
           if (!prev && dk === tomorrowKey) {
-            sendNotification('Світло ЗП', `Вышел график на завтра (${dk})!`);
+            pendingAlerts.push({ title: 'Світло ЗП', body: `Вышел график на завтра (${dk})!` });
             changed = true;
           } else if (prev && oldQ !== newQ && (dk === todayKey || dk === tomorrowKey)) {
             state.lastDiffAlert = { title: `Изменён график (${dk})`, body: `Очередь ${state.queue} обновлена` };
-            sendNotification('Світло ЗП', `Изменён график очереди ${state.queue} на ${dk}`);
+            pendingAlerts.push({ title: 'Світло ЗП', body: `Изменён график очереди ${state.queue} на ${dk}` });
             changed = true;
           }
         }
@@ -1147,7 +1153,10 @@
           cachedShift = null;
           saveState();
           renderAll();
-          scheduleNativeOutageAlerts();
+          await scheduleNativeOutageAlerts();
+          for (const a of pendingAlerts) {
+            await sendNotification(a.title, a.body);
+          }
           if (!manual && changed) showToast('График обновлён');
         }
         const updTime = formatPostTime(data.updatedAt);
