@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26T05:41:05.850Z",
+  "updatedAt": "2026-12-26T05:46:05.256Z",
   "days": {
     "2026-12-13": {
       "status": "official",
@@ -584,7 +584,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-26T05:41:05.850Z",
+      "updatedAt": "2026-12-26T05:46:05.255Z",
       "queues": {
         "1.1": [
           "11:00-16:00",
@@ -648,7 +648,7 @@
         "@Zaporizhzhyaoblenergo_news",
         "@ProZaporizhzhia"
       ],
-      "updatedAt": "2026-12-26T05:41:05.850Z",
+      "updatedAt": "2026-12-26T05:46:05.256Z",
       "queues": {
         "1.1": [
           "23:00-24:00"
@@ -700,7 +700,7 @@
         "@Zaporizhzhyaoblenergo_news",
         "@ProZaporizhzhia"
       ],
-      "updatedAt": "2026-12-26T05:41:05.850Z",
+      "updatedAt": "2026-12-26T05:46:05.256Z",
       "queues": {
         "1.1": [],
         "1.2": [],
@@ -721,11 +721,11 @@
       }
     },
     "2026-12-26": {
-      "status": "official",
+      "status": "community_update",
       "conflict": false,
-      "source": "@Zaporizhzhyaoblenergo_news",
-      "official": true,
-      "sourcePostDate": "2026-12-25T19:23:30+00:00",
+      "source": "@ProZaporizhzhia",
+      "official": false,
+      "sourcePostDate": "2026-12-26T05:41:04+00:00",
       "cancelledQueues": [
         "2.1",
         "2.2",
@@ -734,15 +734,17 @@
         "5.2"
       ],
       "sourcesChecked": [
-        "@Zaporizhzhyaoblenergo_news"
+        "@Zaporizhzhyaoblenergo_news",
+        "@zaporizka_sish",
+        "@ProZaporizhzhia"
       ],
-      "updatedAt": "2026-12-25T19:35:56.005Z",
+      "updatedAt": "2026-12-26T05:46:05.256Z",
       "queues": {
         "1.1": [
           "21:00-24:00"
         ],
         "1.2": [
-          "07:30-12:30"
+          "08:30-12:30"
         ],
         "2.1": [],
         "2.2": [],
@@ -755,7 +757,7 @@
           "12:00-17:00"
         ],
         "5.1": [
-          "07:30-12:30"
+          "08:30-12:30"
         ],
         "5.2": [],
         "6.1": [
