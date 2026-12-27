@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T19:11:05.940Z",
+  "updatedAt": "2026-12-27T19:16:06.718Z",
   "days": {
     "2026-12-13": {
       "status": "official",
@@ -584,7 +584,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-27T19:11:05.940Z",
+      "updatedAt": "2026-12-27T19:16:06.717Z",
       "queues": {
         "1.1": [
           "11:00-16:00",
@@ -646,7 +646,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-27T19:11:05.940Z",
+      "updatedAt": "2026-12-27T19:16:06.718Z",
       "queues": {
         "1.1": [],
         "1.2": [
@@ -692,7 +692,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-27T19:11:05.940Z",
+      "updatedAt": "2026-12-27T19:16:06.718Z",
       "queues": {
         "1.1": [
           "13:00-18:00",
@@ -755,7 +755,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-27T19:11:05.940Z",
+      "updatedAt": "2026-12-27T19:16:06.718Z",
       "queues": {
         "1.1": [
           "21:00-24:00"
@@ -809,7 +809,7 @@
         "@zaporizka_sish",
         "@ProZaporizhzhia"
       ],
-      "updatedAt": "2026-12-27T19:11:05.940Z",
+      "updatedAt": "2026-12-27T19:16:06.718Z",
       "queues": {
         "1.1": [
           "21:00-24:00"
@@ -828,16 +828,17 @@
       }
     },
     "2026-12-28": {
-      "status": "community_update",
+      "status": "official",
       "conflict": false,
-      "source": "@zaporizka_sish",
-      "official": false,
-      "sourcePostDate": "2026-12-27T19:05:29+00:00",
+      "source": "@Zaporizhzhyaoblenergo_news",
+      "official": true,
+      "sourcePostDate": "2026-12-27T19:15:02+00:00",
       "cancelledQueues": [],
       "sourcesChecked": [
+        "@Zaporizhzhyaoblenergo_news",
         "@zaporizka_sish"
       ],
-      "updatedAt": "2026-12-27T19:11:05.940Z",
+      "updatedAt": "2026-12-27T19:16:06.718Z",
       "queues": {
         "1.1": [
           "14:30-19:30"
