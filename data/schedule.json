@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T16:31:33.278Z",
+  "updatedAt": "2026-12-28T16:35:59.014Z",
   "days": {
     "2026-12-14": {
       "status": "official",
@@ -514,7 +514,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-28T16:31:33.277Z",
+      "updatedAt": "2026-12-28T16:35:59.014Z",
       "queues": {
         "1.1": [
           "11:00-16:00",
@@ -576,7 +576,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-28T16:31:33.277Z",
+      "updatedAt": "2026-12-28T16:35:59.014Z",
       "queues": {
         "1.1": [],
         "1.2": [
@@ -622,7 +622,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-28T16:31:33.277Z",
+      "updatedAt": "2026-12-28T16:35:59.014Z",
       "queues": {
         "1.1": [
           "13:00-18:00",
@@ -685,7 +685,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-28T16:31:33.277Z",
+      "updatedAt": "2026-12-28T16:35:59.014Z",
       "queues": {
         "1.1": [
           "21:00-24:00"
@@ -731,7 +731,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-28T16:31:33.277Z",
+      "updatedAt": "2026-12-28T16:35:59.014Z",
       "queues": {
         "1.1": [
           "21:00-24:00"
@@ -764,16 +764,19 @@
     "2026-12-28": {
       "status": "community_update",
       "conflict": false,
-      "source": "@ProZaporizhzhia",
+      "source": "@zaporizka_sish",
       "official": false,
-      "sourcePostDate": "2026-12-28T16:01:52+00:00",
-      "cancelledQueues": [],
+      "sourcePostDate": "2026-12-28T16:34:25+00:00",
+      "cancelledQueues": [
+        "2.1",
+        "5.2"
+      ],
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news",
         "@zaporizka_sish",
         "@ProZaporizhzhia"
       ],
-      "updatedAt": "2026-12-28T16:31:33.278Z",
+      "updatedAt": "2026-12-28T16:35:59.014Z",
       "queues": {
         "1.1": [
           "14:30-19:30"
@@ -782,9 +785,7 @@
           "07:00-10:30",
           "19:00-24:00"
         ],
-        "2.1": [
-          "23:30-24:00"
-        ],
+        "2.1": [],
         "2.2": [
           "14:30-19:30"
         ],
@@ -806,9 +807,7 @@
           "07:00-10:30",
           "19:00-24:00"
         ],
-        "5.2": [
-          "19:00-24:00"
-        ],
+        "5.2": [],
         "6.1": [
           "10:00-15:00"
         ],
