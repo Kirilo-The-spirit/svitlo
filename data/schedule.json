@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T15:56:01.139Z",
+  "updatedAt": "2026-12-28T16:01:52.878Z",
   "days": {
     "2026-12-14": {
       "status": "official",
@@ -514,7 +514,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-28T15:56:01.139Z",
+      "updatedAt": "2026-12-28T16:01:52.878Z",
       "queues": {
         "1.1": [
           "11:00-16:00",
@@ -576,7 +576,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-28T15:56:01.139Z",
+      "updatedAt": "2026-12-28T16:01:52.878Z",
       "queues": {
         "1.1": [],
         "1.2": [
@@ -622,7 +622,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-28T15:56:01.139Z",
+      "updatedAt": "2026-12-28T16:01:52.878Z",
       "queues": {
         "1.1": [
           "13:00-18:00",
@@ -685,7 +685,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-28T15:56:01.139Z",
+      "updatedAt": "2026-12-28T16:01:52.878Z",
       "queues": {
         "1.1": [
           "21:00-24:00"
@@ -731,7 +731,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-28T15:56:01.139Z",
+      "updatedAt": "2026-12-28T16:01:52.878Z",
       "queues": {
         "1.1": [
           "21:00-24:00"
@@ -764,15 +764,16 @@
     "2026-12-28": {
       "status": "community_update",
       "conflict": false,
-      "source": "@ProZaporizhzhia",
+      "source": "@zaporizka_sish",
       "official": false,
-      "sourcePostDate": "2026-12-28T05:47:31+00:00",
+      "sourcePostDate": "2026-12-28T15:59:55+00:00",
       "cancelledQueues": [],
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news",
+        "@zaporizka_sish",
         "@ProZaporizhzhia"
       ],
-      "updatedAt": "2026-12-28T15:56:01.139Z",
+      "updatedAt": "2026-12-28T16:01:52.878Z",
       "queues": {
         "1.1": [
           "14:30-19:30"
@@ -791,7 +792,7 @@
           "14:30-19:30"
         ],
         "3.2": [
-          "15:30-20:30"
+          "15:30-18:30"
         ],
         "4.1": [
           "07:00-10:30",
