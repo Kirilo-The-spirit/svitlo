@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T19:55:54.285Z",
+  "updatedAt": "2026-12-28T20:01:40.300Z",
   "days": {
     "2026-12-14": {
       "status": "official",
@@ -772,11 +772,10 @@
         "5.2"
       ],
       "sourcesChecked": [
-        "@Zaporizhzhyaoblenergo_news",
         "@zaporizka_sish",
         "@ProZaporizhzhia"
       ],
-      "updatedAt": "2026-12-28T19:55:54.285Z",
+      "updatedAt": "2026-12-28T20:01:40.300Z",
       "queues": {
         "1.1": [
           "14:30-19:30"
