@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T13:35:55.949Z",
+  "updatedAt": "2026-12-31T13:41:06.246Z",
   "days": {
     "2026-12-17": {
       "status": "official",
@@ -469,7 +469,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-31T13:35:55.949Z",
+      "updatedAt": "2026-12-31T13:41:06.246Z",
       "queues": {
         "1.1": [
           "13:00-18:00",
@@ -532,7 +532,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-31T13:35:55.949Z",
+      "updatedAt": "2026-12-31T13:41:06.246Z",
       "queues": {
         "1.1": [
           "21:00-24:00"
@@ -578,7 +578,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-31T13:35:55.949Z",
+      "updatedAt": "2026-12-31T13:41:06.246Z",
       "queues": {
         "1.1": [
           "21:00-24:00"
@@ -618,7 +618,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-31T13:35:55.949Z",
+      "updatedAt": "2026-12-31T13:41:06.246Z",
       "queues": {
         "1.1": [
           "14:30-19:30"
@@ -672,7 +672,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-31T13:35:55.949Z",
+      "updatedAt": "2026-12-31T13:41:06.246Z",
       "queues": {
         "1.1": [
           "14:30-19:30"
@@ -726,7 +726,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2026-12-31T13:35:55.949Z",
+      "updatedAt": "2026-12-31T13:41:06.246Z",
       "queues": {
         "1.1": [
           "14:30-19:30"
@@ -775,16 +775,16 @@
     "2026-12-31": {
       "status": "community_update",
       "conflict": false,
-      "source": "@ProZaporizhzhia",
+      "source": "@zaporizka_sish",
       "official": false,
-      "sourcePostDate": "2026-12-31T11:18:29+00:00",
+      "sourcePostDate": "2026-12-31T13:40:23+00:00",
       "cancelledQueues": [],
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news",
         "@zaporizka_sish",
         "@ProZaporizhzhia"
       ],
-      "updatedAt": "2026-12-31T13:35:55.949Z",
+      "updatedAt": "2026-12-31T13:41:06.246Z",
       "queues": {
         "1.1": [
           "00:00-04:30",
@@ -815,6 +815,7 @@
         ],
         "4.1": [
           "04:00-09:00",
+          "15:00-18:00",
           "22:00-24:00"
         ],
         "4.2": [
@@ -834,6 +835,7 @@
         ],
         "6.1": [
           "04:00-09:00",
+          "15:00-18:00",
           "22:00-24:00"
         ],
         "6.2": [
