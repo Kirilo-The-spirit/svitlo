@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T04:40:58.569Z",
+  "updatedAt": "2027-01-01T04:46:00.637Z",
   "days": {
     "2026-12-19": {
       "status": "official",
@@ -392,7 +392,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2027-01-01T04:40:58.569Z",
+      "updatedAt": "2027-01-01T04:46:00.637Z",
       "queues": {
         "1.1": [
           "13:00-18:00",
@@ -455,7 +455,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2027-01-01T04:40:58.569Z",
+      "updatedAt": "2027-01-01T04:46:00.637Z",
       "queues": {
         "1.1": [
           "21:00-24:00"
@@ -501,7 +501,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2027-01-01T04:40:58.569Z",
+      "updatedAt": "2027-01-01T04:46:00.637Z",
       "queues": {
         "1.1": [
           "21:00-24:00"
@@ -541,7 +541,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2027-01-01T04:40:58.569Z",
+      "updatedAt": "2027-01-01T04:46:00.637Z",
       "queues": {
         "1.1": [
           "14:30-19:30"
@@ -595,7 +595,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2027-01-01T04:40:58.569Z",
+      "updatedAt": "2027-01-01T04:46:00.637Z",
       "queues": {
         "1.1": [
           "14:30-19:30"
@@ -649,7 +649,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2027-01-01T04:40:58.569Z",
+      "updatedAt": "2027-01-01T04:46:00.637Z",
       "queues": {
         "1.1": [
           "14:30-19:30"
@@ -707,7 +707,7 @@
         "@zaporizka_sish",
         "@ProZaporizhzhia"
       ],
-      "updatedAt": "2027-01-01T04:40:58.569Z",
+      "updatedAt": "2027-01-01T04:46:00.637Z",
       "queues": {
         "1.1": [
           "00:00-04:30",
@@ -779,7 +779,7 @@
         "@zaporizka_sish",
         "@ProZaporizhzhia"
       ],
-      "updatedAt": "2027-01-01T04:40:58.569Z",
+      "updatedAt": "2027-01-01T04:46:00.637Z",
       "queues": {
         "1.1": [
           "14:30-19:30"
