@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02T14:55:52.542Z",
+  "updatedAt": "2027-01-02T15:02:12.493Z",
   "days": {
     "2026-12-19": {
       "status": "official",
@@ -501,7 +501,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2027-01-02T14:55:52.542Z",
+      "updatedAt": "2027-01-02T15:02:12.493Z",
       "queues": {
         "1.1": [
           "21:00-24:00"
@@ -541,7 +541,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2027-01-02T14:55:52.542Z",
+      "updatedAt": "2027-01-02T15:02:12.493Z",
       "queues": {
         "1.1": [
           "14:30-19:30"
@@ -595,7 +595,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2027-01-02T14:55:52.542Z",
+      "updatedAt": "2027-01-02T15:02:12.493Z",
       "queues": {
         "1.1": [
           "14:30-19:30"
@@ -649,7 +649,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2027-01-02T14:55:52.542Z",
+      "updatedAt": "2027-01-02T15:02:12.493Z",
       "queues": {
         "1.1": [
           "14:30-19:30"
@@ -705,7 +705,7 @@
       "sourcesChecked": [
         "@Zaporizhzhyaoblenergo_news"
       ],
-      "updatedAt": "2027-01-02T14:55:52.542Z",
+      "updatedAt": "2027-01-02T15:02:12.493Z",
       "queues": {
         "1.1": [
           "00:00-04:30",
@@ -792,7 +792,7 @@
         "@Zaporizhzhyaoblenergo_news",
         "@ProZaporizhzhia"
       ],
-      "updatedAt": "2027-01-02T14:55:52.542Z",
+      "updatedAt": "2027-01-02T15:02:12.493Z",
       "queues": {
         "1.1": [],
         "1.2": [],
@@ -813,9 +813,9 @@
     "2027-01-02": {
       "status": "community_update",
       "conflict": false,
-      "source": "@ProZaporizhzhia",
+      "source": "@zaporizka_sish",
       "official": false,
-      "sourcePostDate": "2027-01-02T13:59:11+00:00",
+      "sourcePostDate": "2027-01-02T14:59:15+00:00",
       "cancelledQueues": [
         "1.1",
         "2.2",
@@ -826,21 +826,21 @@
         "@zaporizka_sish",
         "@ProZaporizhzhia"
       ],
-      "updatedAt": "2027-01-02T14:55:52.542Z",
+      "updatedAt": "2027-01-02T15:02:12.493Z",
       "queues": {
         "1.1": [],
         "1.2": [
-          "16:30-18:00"
+          "17:00-18:00"
         ],
         "2.1": [
           "23:30-24:00"
         ],
         "2.2": [],
         "3.1": [
-          "16:30-19:30"
+          "17:00-19:30"
         ],
         "3.2": [
-          "16:30-19:30"
+          "17:00-19:30"
         ],
         "4.1": [],
         "4.2": [
